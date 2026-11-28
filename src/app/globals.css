@@ -39,7 +39,11 @@ body {
   font-family: var(--font-inter);
 }
 
-html[dir="rtl"] body {
+/* The portfolio's font variables are set on .portfolio-root (see
+   app/page.tsx), so the Arabic font must be applied there too: on <body> the
+   variable isn't defined yet. */
+html[dir="rtl"] body,
+html[dir="rtl"] .portfolio-root {
   font-family: var(--font-cairo);
 }
 
@@ -215,5 +219,123 @@ html[dir="rtl"] ul:not(.list-inside) {
 
   .motion-safe-only {
     animation: none !important;
+  }
+}
+
+/* ---- Business pages (/shops) & gift shop demo (/demo/gift-shop) ----
+   The portfolio's `html[dir="rtl"] *` rule forces every element to inherit
+   Cairo; these selectors are specific enough to give the business surfaces
+   their own (preloaded) faces while keeping that inheritance for children. */
+html[dir="rtl"] .shops-root {
+  font-family: var(--font-shops-ar), var(--font-cairo), system-ui, sans-serif;
+}
+
+html .farha-root {
+  font-family: var(--font-farha-body), system-ui, sans-serif;
+}
+
+html .farha-root .farha-display {
+  font-family: var(--font-farha-display), var(--font-farha-body), serif;
+}
+
+.farha-root {
+  background: #fbf6ef;
+  color: #2a1e1b;
+  min-height: 100vh;
+}
+
+.farha-root ::selection {
+  background: #f3ded5;
+}
+
+.farha-root :focus-visible {
+  outline: 2px solid #7a2e3a;
+  outline-offset: 2px;
+}
+
+/* Hide native number spinners inside quantity steppers */
+.qty-input::-webkit-outer-spin-button,
+.qty-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.qty-input {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+@keyframes toastIn {
+  from { opacity: 0; transform: translate(-50%, 12px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+.toast-in {
+  animation: toastIn 0.25s ease-out;
+}
+
+/* The portfolio indents bulleted lists in RTL; the business pages use lists
+   for layout (grids, chips, steps), so they opt out of that indent. */
+html[dir="rtl"] .farha-root ul:not(.list-inside),
+html[dir="rtl"] .shops-root ul:not(.list-inside),
+html[dir="rtl"] .farha-root ol,
+html[dir="rtl"] .shops-root ol {
+  padding-right: 0;
+}
+
+/* Scroll-driven reveal for /shops (replaces a JS animation library).
+   Only applied where the browser supports view timelines and the visitor
+   hasn't asked for reduced motion; everywhere else content is simply shown.
+   It never depends on JavaScript. */
+@keyframes reveal-up {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal {
+      animation: reveal-up linear both;
+      animation-timeline: view();
+      animation-range: entry var(--reveal-start, 0%) entry calc(var(--reveal-start, 0%) + 45%);
+    }
+  }
+}
+
+/* Homepage hero entrance. Same timing and easing as the framer-motion
+   presets it replaces (container fade 0.6s ease-in-out; each block slides
+   down 50px and fades in 0.6s ease-out), but driven by CSS so the hero paints
+   with the HTML instead of waiting for JavaScript to hydrate. */
+@keyframes hero-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes hero-slide-down {
+  from {
+    opacity: 0;
+    transform: translateY(-50px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-enter {
+    animation: hero-fade 0.6s ease-in-out both;
+  }
+
+  .hero-enter-item {
+    animation: hero-slide-down 0.6s ease-out both;
   }
 }

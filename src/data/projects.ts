@@ -1,7 +1,16 @@
 export type ProjectData = {
   id: number;
-  titleKey: "ketanSchool" | "gym818" | "lmsDashboard" | "taskr" | "shehabHousing";
+  titleKey:
+    | "ketanSchool"
+    | "gym818"
+    | "lmsDashboard"
+    | "taskr"
+    | "shehabHousing"
+    | "giftShopDemo";
+  /** "concept" marks fictional demos so they're never mistaken for client work. */
+  kind?: "concept" | "business";
   tech: string[];
+  /** External URL, or a site-relative path (e.g. "/demo/gift-shop") opened in the same tab. */
   liveUrl: string;
   githubUrl?: string;
   images: string[];
@@ -24,6 +33,7 @@ export const projectsData: ProjectData[] = [
   {
     id: 2,
     titleKey: "gym818",
+    kind: "business",
     tech: ["Wordpress", "Elementor", "Plugins", "Custom CSS", "Custom JS"],
     liveUrl: "https://818.ae/",
     images: [
@@ -65,6 +75,19 @@ export const projectsData: ProjectData[] = [
       "/images/projects/alshehab/4.png",
       "/images/projects/alshehab/5.png",
       "/images/projects/alshehab/6.png",
+    ],
+  },
+  {
+    id: 6,
+    titleKey: "giftShopDemo",
+    kind: "concept",
+    tech: ["Next.js", "React", "TypeScript", "Tailwind CSS"],
+    liveUrl: "/demo/gift-shop",
+    images: [
+      "/images/projects/gift-shop-demo/1.webp",
+      "/images/projects/gift-shop-demo/2.webp",
+      "/images/projects/gift-shop-demo/3.webp",
+      "/images/projects/gift-shop-demo/4.webp",
     ],
   },
   /* Re-enable TASKR when needed:

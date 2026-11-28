@@ -21,6 +21,19 @@ const config: Config = {
           highlight: "#E2C68B",
           teal: "#7DD3C7",
         },
+        // Fictional "Farha" gift shop demo (/demo/gift-shop) — its own warm identity.
+        farha: {
+          cream: "#FBF6EF",
+          sand: "#F4EADF",
+          blush: "#F3DED5",
+          line: "#E8D9CA",
+          ink: "#2A1E1B",
+          cocoa: "#6B5249",
+          berry: "#7A2E3A",
+          "berry-dark": "#5C2030",
+          rose: "#C4866A",
+          sage: "#5F7A5A",
+        },
         cyber: {
           violet: "#C9A96E",
           glow: "#E2C68B",

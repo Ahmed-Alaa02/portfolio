@@ -6,12 +6,19 @@ import Skills from "@/components/sections/Skills";
 import About from "@/components/sections/About";
 import Experience from "@/components/sections/Experience";
 import Contact from "@/components/sections/Contact";
+import BusinessServices from "@/components/sections/BusinessServices";
 import Navbar from "@/components/Navbar";
+import WhatsAppButton from "@/components/ui/WhatsAppButton";
 import { useLanguage } from "@/context/LanguageContext";
+import { WHATSAPP_MESSAGES } from "@/config/site";
 
-export default function Home() {
-  const { translations } = useLanguage();
+export default function HomePage() {
+  const { translations, language } = useLanguage();
   const t = translations.footer;
+  // Arabic visitors are most likely shop owners; English visitors are most
+  // likely recruiters, so they get a neutral portfolio message instead.
+  const whatsappMessage =
+    language === "ar" ? WHATSAPP_MESSAGES.general : WHATSAPP_MESSAGES.portfolio;
 
   return (
     <div className="page-cyber-bg">
@@ -22,6 +29,7 @@ export default function Home() {
           <Hero />
           <About />
           <Projects />
+          <BusinessServices />
           <Skills />
           <Experience />
           <Contact />
@@ -34,6 +42,10 @@ export default function Home() {
             </div>
           </footer>
         </main>
+        <WhatsAppButton
+          message={whatsappMessage}
+          label={translations.whatsapp.floatingLabel}
+        />
       </div>
     </div>
   );

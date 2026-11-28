@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { useLanguage } from "@/context/LanguageContext";
 
@@ -48,11 +49,12 @@ export default function Navbar() {
           <button
             type="button"
             onClick={() => scrollTo("#home")}
+            dir="ltr"
             className="font-mono text-sm sm:text-base text-matte-text tracking-tight hover:text-matte-highlight transition-colors text-left"
           >
             <span className="text-matte-muted">&lt;</span>
             {brandSlug}
-            <span className="text-matte-gold">.dev</span>
+            <span className="text-matte-gold">.info</span>
             <span className="text-matte-muted">/&gt;</span>
           </button>
 
@@ -68,6 +70,15 @@ export default function Navbar() {
                 </button>
               </li>
             ))}
+            <li>
+              <Link
+                href="/shops"
+                className="ms-1 inline-flex items-center gap-1.5 px-3 py-2 text-sm text-matte-gold hover:text-matte-highlight transition-colors"
+              >
+                <span className="h-1.5 w-1.5 rounded-full bg-matte-gold" aria-hidden />
+                {t.services}
+              </Link>
+            </li>
           </ul>
 
           <div className="flex items-center gap-2 sm:gap-3">
@@ -130,6 +141,16 @@ export default function Navbar() {
                   </button>
                 </li>
               ))}
+              <li>
+                <Link
+                  href="/shops"
+                  onClick={() => setOpen(false)}
+                  className="flex w-full items-center justify-center gap-2 py-3 text-sm font-semibold text-matte-gold"
+                >
+                  <span className="h-1.5 w-1.5 rounded-full bg-matte-gold" aria-hidden />
+                  {t.services}
+                </Link>
+              </li>
               <li className="border-t border-matte-border mt-1 pt-1">
                 <button
                   type="button"

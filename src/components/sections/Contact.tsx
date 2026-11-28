@@ -7,12 +7,27 @@ import { fadeIn, slideUp } from "@/lib/animations";
 import emailjs from "@emailjs/browser";
 import { useLanguage } from "@/context/LanguageContext";
 import Magnetic from "@/components/ui/Magnetic";
+import { WhatsAppIcon } from "@/components/ui/WhatsAppButton";
+import { WHATSAPP_MESSAGES, whatsappLink } from "@/config/site";
 
 const EMAILJS_SERVICE_ID = "service_e6vgwyh";
 const EMAILJS_TEMPLATE_ID = "template_l6kd1ev";
 const EMAILJS_PUBLIC_KEY = "uVdXhgcBD9eT8lK4S";
 
 const EMAIL = "ahmed.alaa02@outlook.com";
+
+// Spam protection. EmailJS checks the sending site against the domain
+// allowlist configured in its dashboard; on top of that the SDK refuses
+// headless browsers (status 451) and allows one send per 30s from this
+// browser (status 429). The hidden "company" field and the minimum fill time
+// quietly drop simple bots without sending anything.
+const EMAILJS_OPTIONS = {
+  publicKey: EMAILJS_PUBLIC_KEY,
+  blockHeadless: true,
+  limitRate: { id: "contact-form", throttle: 30_000 },
+};
+const MIN_FILL_TIME_MS = 1500;
+const LIMITS = { name: 100, email: 254, message: 5000 };
 
 export default function Contact() {
   const ref = useRef(null);
@@ -23,8 +38,11 @@ export default function Contact() {
     email: "",
     message: "",
   });
-  const { translations, isRTL } = useLanguage();
+  const [honeypot, setHoneypot] = useState("");
+  const startedAt = useRef<number | null>(null);
+  const { translations, isRTL, language } = useLanguage();
   const t = translations.contact;
+  const wa = translations.whatsapp;
   const tag = translations.sections.contact;
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -32,17 +50,25 @@ export default function Contact() {
     setIsSubmitting(true);
     const { default: Swal } = await import("sweetalert2");
 
+    const looksAutomated =
+      honeypot.trim() !== "" ||
+      startedAt.current === null ||
+      Date.now() - startedAt.current < MIN_FILL_TIME_MS;
+
     try {
-      await emailjs.send(
-        EMAILJS_SERVICE_ID,
-        EMAILJS_TEMPLATE_ID,
-        {
-          from_name: formData.name,
-          from_email: formData.email,
-          message: formData.message,
-        },
-        EMAILJS_PUBLIC_KEY,
-      );
+      // Bots get the normal success message, but nothing is sent.
+      if (!looksAutomated) {
+        await emailjs.send(
+          EMAILJS_SERVICE_ID,
+          EMAILJS_TEMPLATE_ID,
+          {
+            from_name: formData.name,
+            from_email: formData.email,
+            message: formData.message,
+          },
+          EMAILJS_OPTIONS,
+        );
+      }
 
       Swal.fire({
         title: t.alerts.successTitle,
@@ -54,10 +80,12 @@ export default function Contact() {
         color: "#F3F4F6",
       });
       setFormData({ name: "", email: "", message: "" });
-    } catch {
+      startedAt.current = null;
+    } catch (error) {
+      const rateLimited = (error as { status?: number } | null)?.status === 429;
       Swal.fire({
         title: t.alerts.errorTitle,
-        text: t.alerts.errorText,
+        text: rateLimited ? t.alerts.rateLimitText : t.alerts.errorText,
         icon: "error",
         confirmButtonText: t.alerts.errorButton,
         confirmButtonColor: "#C9A96E",
@@ -72,6 +100,7 @@ export default function Contact() {
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
   ) => {
+    startedAt.current ??= Date.now();
     setFormData({
       ...formData,
       [e.target.name]: e.target.value,
@@ -146,6 +175,21 @@ export default function Contact() {
               className="glass rounded-2xl p-6 sm:p-8 space-y-5 border border-matte-border"
               variants={slideUp}
             >
+              {/* Honeypot: hidden from people and assistive tech; bots that
+                  fill every field reveal themselves. */}
+              <div aria-hidden="true" className="sr-only">
+                <label htmlFor="company">Company</label>
+                <input
+                  type="text"
+                  id="company"
+                  name="company"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  value={honeypot}
+                  onChange={(e) => setHoneypot(e.target.value)}
+                />
+              </div>
+
               <div>
                 <label
                   htmlFor="name"
@@ -157,6 +201,7 @@ export default function Contact() {
                   type="text"
                   id="name"
                   name="name"
+                  maxLength={LIMITS.name}
                   value={formData.name}
                   onChange={handleChange}
                   required
@@ -178,6 +223,7 @@ export default function Contact() {
                   type="email"
                   id="email"
                   name="email"
+                  maxLength={LIMITS.email}
                   value={formData.email}
                   onChange={handleChange}
                   required
@@ -198,6 +244,7 @@ export default function Contact() {
                 <textarea
                   id="message"
                   name="message"
+                  maxLength={LIMITS.message}
                   value={formData.message}
                   onChange={handleChange}
                   required
@@ -221,6 +268,41 @@ export default function Contact() {
             </motion.form>
 
             <motion.div className="space-y-6" variants={slideUp}>
+              <a
+                href={whatsappLink(
+                  language === "ar"
+                    ? WHATSAPP_MESSAGES.general
+                    : WHATSAPP_MESSAGES.portfolio,
+                )}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group flex items-center gap-4 rounded-2xl border border-[#25D366]/35 bg-[#25D366]/[0.07] p-6 sm:p-7 transition-colors hover:border-[#25D366]/60 hover:bg-[#25D366]/[0.12]"
+              >
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#25D366] text-white shadow-[0_8px_24px_-8px_rgba(37,211,102,0.6)]">
+                  <WhatsAppIcon className="h-6 w-6" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-sm font-mono text-[#5fe08f]">
+                    {wa.contactTitle}
+                  </span>
+                  <span className="mt-1 block text-sm text-matte-secondary leading-relaxed">
+                    {wa.contactDescription}
+                  </span>
+                  <span className="mt-2 inline-flex items-center gap-1.5 text-sm font-semibold text-matte-text group-hover:text-[#5fe08f] transition-colors">
+                    {wa.contactCta}
+                    <svg
+                      className={`h-4 w-4 ${isRTL ? "rtl-flip" : ""}`}
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                      aria-hidden
+                    >
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
+                    </svg>
+                  </span>
+                </span>
+              </a>
+
               <div className="glass rounded-2xl p-6 sm:p-8 border border-matte-border">
                 <h3 className="text-sm font-mono text-matte-gold/90 mb-6">
                   {t.info.title}
