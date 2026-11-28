@@ -7,6 +7,7 @@ export const en = {
     skills: "Skills",
     experience: "Experience",
     contact: "Contact",
+    services: "Website Services",
     letsTalk: "Let's Talk",
   },
 
@@ -31,11 +32,32 @@ export const en = {
     scrollExplore: "Scroll to explore",
     contactCta: "Let's connect",
     downloadCv: "Download CV",
-    stats: [
-      { value: "2+", label: "Years shipping web products" },
-      { value: "4", label: "Portfolio builds showcased" },
-      { value: "100%", label: "Commitment to clean code" },
+  },
+
+  // Small-business services entry point (links to /shops)
+  business: {
+    tag: "// for shops & brands",
+    title: "Have a shop or a brand and want a website?",
+    description:
+      "I help small shops and independent brands launch a professional website that shows their products and makes it easy for customers to find them and order.",
+    points: [
+      "Product catalog with prices",
+      "Ordering through WhatsApp",
+      "Simple Arabic dashboard",
     ],
+    cta: "Explore website services",
+    demoCta: "Try the gift shop demo",
+    whatsappCta: "Chat on WhatsApp",
+    previewAlt: "Gift shop demo storefront on a phone",
+    demoBadge: "Demo store",
+  },
+
+  whatsapp: {
+    floatingLabel: "Chat with Ahmed on WhatsApp",
+    contactTitle: "WhatsApp",
+    contactDescription:
+      "The fastest way to reach me — especially about a website for your shop or brand.",
+    contactCta: "Message me on WhatsApp",
   },
 
   // Projects Section
@@ -59,7 +81,17 @@ export const en = {
     requestDemoTaskr:
       "Please fill in your details below to request a live demo for the Taskr App.",
     goToContact: "Go to Contact Form",
+    openDemo: "Open Demo",
     projectsList: {
+      giftShopDemo: {
+        title: "Gift Shop — E-commerce Demo",
+        category: "Concept Project / E-commerce",
+        badge: "Fictional demo — not a client project",
+        description:
+          "A demo online store showing the full shopping flow: browsing products, adding them to the cart and placing a demo order, with a mobile-friendly interface.",
+        fullDescription:
+          "A fictional Arabic gift shop built to demonstrate what a small business website can look like. It includes category filters, product search, product pages with galleries, a working cart, a checkout form with validation, simulated cash-on-delivery and online payment options, and a demo admin dashboard for managing products, prices, availability and orders. All products, prices and orders are fictional; no real payments or customer data are processed.",
+      },
       ketanSchool: {
         title: "Ketan School Website",
         description:
@@ -69,6 +101,8 @@ export const en = {
       },
       gym818: {
         title: "818 Gym",
+        category: "Business Website",
+        badge: "Live business website",
         description:
           "A modern, responsive gym website designed to present content clearly and deliver a smooth user experience.",
         fullDescription:
@@ -190,6 +224,8 @@ export const en = {
       errorText:
         "Failed to send message. Please try again or contact me directly via email.",
       errorButton: "OK",
+      rateLimitText:
+        "Your message was just sent. Please wait a moment before sending another one.",
     },
   },
 

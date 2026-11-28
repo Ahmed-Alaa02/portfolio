@@ -1,4 +1,6 @@
-export const fadeIn = {
+import type { Variants } from 'framer-motion'
+
+export const fadeIn: Variants = {
   hidden: { opacity: 0 },
   visible: {
     opacity: 1,
@@ -9,7 +11,7 @@ export const fadeIn = {
   },
 }
 
-export const slideUp = {
+export const slideUp: Variants = {
   hidden: { opacity: 0, y: 50 },
   visible: {
     opacity: 1,
@@ -21,7 +23,7 @@ export const slideUp = {
   },
 }
 
-export const slideDown = {
+export const slideDown: Variants = {
   hidden: { opacity: 0, y: -50 },
   visible: {
     opacity: 1,
@@ -33,7 +35,7 @@ export const slideDown = {
   },
 }
 
-export const scaleIn = {
+export const scaleIn: Variants = {
   hidden: { opacity: 0, scale: 0.9 },
   visible: {
     opacity: 1,
@@ -45,7 +47,7 @@ export const scaleIn = {
   },
 }
 
-export const staggerContainer = {
+export const staggerContainer: Variants = {
   hidden: { opacity: 0 },
   visible: {
     opacity: 1,
@@ -56,7 +58,7 @@ export const staggerContainer = {
   },
 }
 
-export const staggerItem = {
+export const staggerItem: Variants = {
   hidden: { opacity: 0, y: 20 },
   visible: {
     opacity: 1,

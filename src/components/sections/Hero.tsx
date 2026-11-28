@@ -1,12 +1,10 @@
 "use client";
 
 import { motion, useReducedMotion } from "framer-motion";
-import { fadeIn, slideDown } from "@/lib/animations";
 import { useLanguage } from "@/context/LanguageContext";
 import { getAllSkillsFlat } from "@/data/skills";
 import Magnetic from "@/components/ui/Magnetic";
 import { SITE_CV_URL } from "@/config/site";
-import { projectsData } from "@/data/projects";
 
 export default function Hero() {
   const { translations, isRTL } = useLanguage();
@@ -25,29 +23,24 @@ export default function Hero() {
 
   const pillSkills = getAllSkillsFlat().slice(0, 6);
 
-  const stats = t.stats.map((s, i) =>
-    i === 1 ? { ...s, value: String(projectsData.length) } : s,
-  );
-
   return (
     <section
       id="home"
       className="relative min-h-screen flex items-center pt-32 pb-20 px-4 sm:px-6 lg:px-8"
     >
       <div className="max-w-3xl mx-auto w-full text-center">
-        <motion.div initial="hidden" animate="visible" variants={fadeIn} className="space-y-9">
-          <motion.div
-            variants={slideDown}
-            className="inline-flex items-center gap-2 text-xs sm:text-sm text-matte-muted"
-          >
+        {/* Entrance animation is CSS (.hero-enter in globals.css), so the hero
+            is painted with the HTML instead of waiting for JavaScript. */}
+        <div className="hero-enter space-y-9">
+          <div className="hero-enter-item inline-flex items-center gap-2 text-xs sm:text-sm text-matte-muted">
             <span className="relative flex h-1.5 w-1.5">
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-matte-teal opacity-50" />
               <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-matte-teal" />
             </span>
             {t.availability}
-          </motion.div>
+          </div>
 
-          <motion.div variants={slideDown} className="space-y-4">
+          <div className="hero-enter-item space-y-4">
             <h1 className="font-serif text-4xl sm:text-5xl lg:text-6xl font-normal tracking-tight text-matte-text leading-[1.15]">
               {t.greeting}{" "}
               <span className="gradient-text italic">{t.name}</span>
@@ -58,12 +51,9 @@ export default function Hero() {
             <p className="text-base sm:text-lg text-matte-muted max-w-xl mx-auto leading-relaxed">
               {t.description}
             </p>
-          </motion.div>
+          </div>
 
-          <motion.div
-            variants={slideDown}
-            className="flex flex-col sm:flex-row flex-wrap gap-3 justify-center"
-          >
+          <div className="hero-enter-item flex flex-col sm:flex-row flex-wrap gap-3 justify-center">
             <Magnetic className="inline-flex">
               <motion.button
                 type="button"
@@ -113,12 +103,9 @@ export default function Hero() {
                 {t.contactCta}
               </motion.button>
             )}
-          </motion.div>
+          </div>
 
-          <motion.div
-            variants={slideDown}
-            className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 max-w-xl mx-auto"
-          >
+          <div className="hero-enter-item flex flex-wrap items-center justify-center gap-x-5 gap-y-2 max-w-xl mx-auto">
             {pillSkills.map((s) => (
               <span
                 key={s.name}
@@ -129,34 +116,12 @@ export default function Hero() {
                 <span className="hidden sm:inline font-medium">{s.name}</span>
               </span>
             ))}
-          </motion.div>
+          </div>
 
-          <motion.div
-            variants={fadeIn}
-            className="flex items-center justify-center gap-8 sm:gap-12 pt-2"
-          >
-            {stats.map((s, i) => (
-              <div
-                key={i}
-                className={
-                  i > 0
-                    ? "border-l rtl:border-l-0 rtl:border-r border-matte-border pl-8 sm:pl-12 rtl:pl-0 rtl:pr-8 sm:rtl:pr-12"
-                    : ""
-                }
-              >
-                <p className="text-2xl sm:text-3xl font-bold gradient-text leading-none">
-                  {s.value}
-                </p>
-                <p className="text-xs sm:text-sm text-matte-muted mt-2 leading-snug">{s.label}</p>
-              </div>
-            ))}
-          </motion.div>
-
-          <motion.button
+          <button
             type="button"
-            variants={slideDown}
             onClick={scrollToProjects}
-            className="inline-flex flex-col items-center gap-2 text-matte-muted hover:text-matte-gold text-sm transition-colors pt-2"
+            className="hero-enter-item inline-flex flex-col items-center gap-2 text-matte-muted hover:text-matte-gold text-sm transition-colors pt-2"
           >
             <span className="font-mono text-xs uppercase tracking-widest">
               {t.scrollExplore}
@@ -176,8 +141,8 @@ export default function Hero() {
                 }
               />
             </span>
-          </motion.button>
-        </motion.div>
+          </button>
+        </div>
       </div>
     </section>
   );

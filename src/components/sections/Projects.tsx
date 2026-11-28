@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import { useLanguage } from "@/context/LanguageContext";
 import { projectsData, type ProjectData } from "@/data/projects";
 import { staggerContainer, staggerItem } from "@/lib/animations";
+import { SITE_DOMAIN } from "@/config/site";
 
 // Loaded on demand: keeps the ~20KB+ lightbox JS/CSS out of the initial bundle
 // since it's only ever needed after a user clicks to zoom an image.
@@ -24,7 +25,38 @@ const getActionType = (project: ProjectData): ProjectAction | null => {
 
 const getDisplayUrl = (url: string) => {
   if (url.startsWith("#")) return "private demo";
+  if (url.startsWith("/")) return `${SITE_DOMAIN}${url}`;
   return url.replace(/^https?:\/\//, "").replace(/\/$/, "");
+};
+
+const isInternalUrl = (url: string) => url.startsWith("/");
+
+type ProjectTranslation = ReturnType<typeof useLanguage>["translations"]["projects"]["projectsList"][ProjectData["titleKey"]];
+
+const ProjectBadge = ({
+  project,
+  translation,
+  className = "",
+}: {
+  project: ProjectData;
+  translation: ProjectTranslation;
+  className?: string;
+}) => {
+  if (!project.kind || !("badge" in translation)) return null;
+  const concept = project.kind === "concept";
+  return (
+    <p
+      className={`inline-flex flex-wrap items-center justify-center gap-x-2 gap-y-1 rounded-full border px-3 py-1 text-[11px] sm:text-xs ${
+        concept
+          ? "border-matte-teal/35 bg-matte-teal/5 text-matte-teal"
+          : "border-matte-gold/35 bg-matte-gold/5 text-matte-highlight"
+      } ${className}`}
+    >
+      <span className="font-semibold">{translation.category}</span>
+      <span aria-hidden className="opacity-50">·</span>
+      <span>{translation.badge}</span>
+    </p>
+  );
 };
 
 const BrowserChrome = ({ url, className = "" }: { url: string; className?: string }) => (
@@ -94,6 +126,7 @@ const ProjectCard = ({
       <p className="font-mono text-xs tracking-[0.2em] uppercase text-matte-gold mb-3">
         {num}
       </p>
+      <ProjectBadge project={project} translation={projectTranslation} className="mb-4" />
       <motion.h3
         layoutId={`project-title-${project.id}`}
         className="font-serif text-2xl sm:text-3xl font-normal mb-3 text-matte-text group-hover:text-matte-highlight transition-colors"
@@ -244,8 +277,9 @@ const ProjectCard = ({
         ) : (
           <a
             href={project.liveUrl}
-            target="_blank"
-            rel="noopener noreferrer"
+            {...(isInternalUrl(project.liveUrl)
+              ? {}
+              : { target: "_blank", rel: "noopener noreferrer" })}
             onClick={(e) => e.stopPropagation()}
             className="px-6 py-3 btn-cyber-primary text-sm rounded-full flex items-center justify-center gap-2 text-center"
           >
@@ -257,7 +291,7 @@ const ProjectCard = ({
                 d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"
               />
             </svg>
-            {t.liveDemo}
+            {isInternalUrl(project.liveUrl) ? t.openDemo : t.liveDemo}
           </a>
         )}
       </div>
@@ -453,6 +487,11 @@ const ProjectDetailsModal = ({
               <div className="relative p-6 sm:p-8 lg:p-10 flex flex-col">
                 <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-matte-gold/50 to-transparent lg:hidden" />
                 <p className="section-tag">{t.projectDetails}</p>
+                <ProjectBadge
+                  project={project}
+                  translation={projectTranslation}
+                  className="self-start mb-4"
+                />
                 <motion.h3
                   layoutId={`project-title-${project.id}`}
                   className="font-serif text-3xl sm:text-4xl font-normal text-matte-text mb-4"
@@ -502,8 +541,9 @@ const ProjectDetailsModal = ({
                   ) : (
                     <a
                       href={project.liveUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
+                      {...(isInternalUrl(project.liveUrl)
+                        ? {}
+                        : { target: "_blank", rel: "noopener noreferrer" })}
                       className="px-5 py-3 btn-cyber-primary text-sm rounded-full flex items-center justify-center gap-2"
                     >
                       <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -514,7 +554,7 @@ const ProjectDetailsModal = ({
                           d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"
                         />
                       </svg>
-                      {t.liveDemo}
+                      {isInternalUrl(project.liveUrl) ? t.openDemo : t.liveDemo}
                     </a>
                   )}
 
