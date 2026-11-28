@@ -14,6 +14,8 @@ async function head(request: import("@playwright/test").APIRequestContext, path:
     canonical: pick(/<link rel="canonical" href="([^"]*)"/),
     robots: pick(/<meta name="robots" content="([^"]*)"/),
     ogImage: pick(/<meta property="og:image" content="([^"]*)"/),
+    description: pick(/<meta name="description" content="([^"]*)"/),
+    ogDescription: pick(/<meta property="og:description" content="([^"]*)"/),
     jsonLd: pick(/<script type="application\/ld\+json">([^<]*)<\/script>/),
   };
 }
@@ -41,6 +43,10 @@ test.describe("SEO", () => {
   test("/shops metadata and Service structured data without reviews or ratings", async ({ request }) => {
     const h = await head(request, "/shops");
     expect(h.title).toBe("تصميم مواقع للمحلات والبراندات | أحمد علاء");
+    expect(h.description).toContain("مواقع تعريفية وكتالوجات منتجات ومتاجر إلكترونية");
+    // Social shares lead with the slogan but keep the service keywords.
+    expect(h.ogDescription?.startsWith("منتجاتك تستاهل أكتر من بوست.")).toBe(true);
+    expect(h.ogDescription).toContain("متاجر إلكترونية");
     expect(h.canonical).toBe(`${SITE_URL}/shops`);
     expect(h.ogImage).toBe(`${SITE_URL}/og/shops.jpg`);
     expect(h.robots ?? "").not.toContain("noindex");

@@ -22,9 +22,10 @@ const ar = {
   },
   hero: {
     eyebrow: "مواقع إلكترونية للمحلات والبراندات الصغيرة",
-    title: "السوشيال ميديا تجيب العميل، وموقعك يساعده يختار ويطلب.",
+    // Brand slogan.
+    title: "منتجاتك تستاهل أكتر من بوست.",
     description:
-      "اعرض منتجاتك وأسعارك في مكان واحد، برابط خاص ببراندك، وخلي عملاءك يلاقوا اللي بيدوروا عليه بسهولة.",
+      "اعرض منتجاتك وأسعارك في موقع خاص ببراندك، وخلي عميلك يتصفح ويختار ويطلب بسهولة.",
     worksWith: "الموقع بيشتغل جنب انستجرام وفيسبوك وواتساب — مش بديل عنهم.",
     primaryCta: "شوف نموذج متجر الهدايا",
     secondaryCta: "اطلب مراجعة مجانية لصفحتك",
@@ -52,7 +53,9 @@ const ar = {
       "مفيش رابط واحد تبعته فيه الكتالوج كله.",
       "الاستفسارات والطلبات بتضيع وسط الشات.",
     ],
-    solutionTitle: "الموقع بيرتّب ده كله في مكان واحد",
+    // The original campaign line, now answering the problems above.
+    // U+00A0 keeps "تجيب العميل" (verb + object) on one line when it wraps.
+    solutionTitle: "السوشيال ميديا تجيب\u00A0العميل، وموقعك يساعده يختار ويطلب.",
     solution:
       "السوشيال ميديا بتفضل المكان اللي بيعرفك منه العميل. الموقع هو المكان اللي بتحوّله عليه عشان يشوف كل المنتجات بأسعارها وتوفرها، ويختار ويطلب بسهولة.",
   },
@@ -299,9 +302,9 @@ const en: ShopsContent = {
   },
   hero: {
     eyebrow: "Websites for shops and small brands",
-    title: "Social media brings the customer. Your website helps them choose and order.",
+    title: "Your products deserve more than a post.",
     description:
-      "Show your products and prices in one place, on a link that carries your brand, so customers can easily find what they're looking for.",
+      "Showcase your products and prices on your own branded website, making it easier for customers to browse, choose, and place orders.",
     worksWith: "Your website works alongside Instagram, Facebook and WhatsApp — not instead of them.",
     primaryCta: "See the gift shop demo",
     secondaryCta: "Request a free page review",
@@ -329,7 +332,7 @@ const en: ShopsContent = {
       "No single link you can send with your whole catalog.",
       "Inquiries and orders getting lost in chats.",
     ],
-    solutionTitle: "A website puts all of this in one place",
+    solutionTitle: "Social media brings the customer. Your website helps them choose and order.",
     solution:
       "Social media stays where customers discover you. Your website is where you send them to see every product with its price and availability, then choose and order easily.",
   },

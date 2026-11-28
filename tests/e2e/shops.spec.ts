@@ -5,9 +5,10 @@ test.describe("/shops landing page", () => {
     const html = await (await request.get("/shops")).text();
     expect(html).toContain('<html lang="ar" dir="rtl"');
     await page.goto("/shops");
-    await expect(page.getByRole("heading", { level: 1 })).toContainText(
-      "السوشيال ميديا تجيب العميل، وموقعك يساعده يختار ويطلب.",
-    );
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("منتجاتك تستاهل أكتر من بوست.");
+    await expect(page.getByText("اعرض منتجاتك وأسعارك في موقع خاص ببراندك")).toBeVisible();
+    // The original campaign line now answers the problems section.
+    await expect(page.locator("main")).toContainText("السوشيال ميديا تجيب العميل، وموقعك يساعده يختار ويطلب.");
   });
 
   test("primary CTA opens the gift shop demo", async ({ page }) => {
@@ -70,7 +71,7 @@ test.describe("/shops landing page", () => {
     await page.goto("/shops");
     await page.getByRole("button", { name: "Switch to English" }).click();
     await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("Social media brings the customer");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("Your products deserve more than a post.");
     const stored = await page.evaluate(() => [localStorage.getItem("shops-language"), localStorage.getItem("language")]);
     expect(stored).toEqual(["en", null]);
     await page.reload();

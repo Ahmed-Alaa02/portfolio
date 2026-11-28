@@ -41,9 +41,9 @@ function Reveal({
 function SectionHeading({ eyebrow, title, intro, center = false }: { eyebrow?: string; title: string; intro?: string; center?: boolean }) {
   return (
     <Reveal className={`mb-10 sm:mb-12 ${center ? "mx-auto max-w-2xl text-center" : "max-w-2xl"}`}>
-      {eyebrow && <p className="mb-3 text-sm font-semibold text-matte-gold">{eyebrow}</p>}
-      <h2 className="text-[1.75rem] font-extrabold leading-[1.35] text-matte-text sm:text-4xl">{title}</h2>
-      {intro && <p className="mt-4 text-base leading-relaxed text-matte-secondary sm:text-lg">{intro}</p>}
+      {eyebrow && <p className="t-label mb-3 text-sm font-semibold text-matte-gold">{eyebrow}</p>}
+      <h2 className="t-heading text-[1.75rem] font-extrabold leading-[1.35] text-matte-text sm:text-4xl">{title}</h2>
+      {intro && <p className="t-lead mt-4 text-base leading-relaxed text-matte-secondary sm:text-lg">{intro}</p>}
     </Reveal>
   );
 }
@@ -162,7 +162,10 @@ export default function ShopsLanding({ demoProducts }: { demoProducts: DemoProdu
         {/* Header */}
         <header className="sticky top-0 z-50 border-b border-matte-border/70 bg-matte-bg/90 backdrop-blur supports-[backdrop-filter]:bg-matte-bg/75">
           <div className="mx-auto flex max-w-6xl items-center gap-4 px-4 py-3 sm:px-6">
-            <Link href="/" dir="ltr" className="font-mono text-sm text-matte-text transition-colors hover:text-matte-highlight sm:text-base" aria-label={t.nav.portfolio}>
+            {/* Links to the portfolio skip prefetching: it has its own root layout,
+                so navigating there is a full page load and a prefetch would only
+                download data and fonts that get thrown away. */}
+            <Link href="/" prefetch={false} dir="ltr" className="font-mono text-sm text-matte-text transition-colors hover:text-matte-highlight sm:text-base" aria-label={t.nav.portfolio}>
               <span className="text-matte-muted">&lt;</span>ahmedalaa<span className="text-matte-gold">.info</span>
               <span className="text-matte-muted">/&gt;</span>
             </Link>
@@ -190,7 +193,7 @@ export default function ShopsLanding({ demoProducts }: { demoProducts: DemoProdu
                 href={generalLink}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="hidden items-center gap-2 rounded-full bg-[#0F7A40] px-4 py-2.5 text-sm font-bold text-white transition hover:bg-[#0B6635] sm:inline-flex"
+                className="t-button hidden items-center gap-2 rounded-full bg-[#0F7A40] px-4 py-2.5 text-sm font-bold text-white transition hover:bg-[#0B6635] sm:inline-flex"
               >
                 <WhatsAppIcon className="h-4 w-4" />
                 {t.nav.cta}
@@ -220,7 +223,7 @@ export default function ShopsLanding({ demoProducts }: { demoProducts: DemoProdu
                   </li>
                 ))}
                 <li className="border-t border-matte-border pt-2">
-                  <Link href="/" className="block rounded-xl px-3 py-3 text-sm text-matte-muted hover:bg-matte-surface">
+                  <Link href="/" prefetch={false} className="block rounded-xl px-3 py-3 text-sm text-matte-muted hover:bg-matte-surface">
                     {t.nav.portfolio}
                   </Link>
                 </li>
@@ -231,26 +234,26 @@ export default function ShopsLanding({ demoProducts }: { demoProducts: DemoProdu
 
         <main className="relative">
           {/* 1 — Hero */}
-          <section className="mx-auto grid max-w-6xl items-center gap-12 px-4 pb-16 pt-10 sm:px-6 sm:pt-16 lg:grid-cols-[1.05fr_1fr] lg:gap-10 lg:pb-24">
+          <section className="mx-auto grid max-w-6xl items-center gap-12 px-4 pb-16 pt-10 sm:px-6 sm:pt-16 lg:grid-cols-[1.12fr_1fr] lg:gap-10 lg:pb-24">
             <div>
               {/* Rendered without a JS entrance animation: it's the LCP element on phones. */}
               <h1>
-                <span className="mb-4 inline-flex items-center gap-2 rounded-full border border-matte-gold/30 bg-matte-gold/[0.07] px-3.5 py-1.5 text-xs font-semibold text-matte-highlight sm:text-sm">
+                <span className="t-label mb-4 inline-flex items-center gap-2 rounded-full border border-matte-gold/30 bg-matte-gold/[0.07] px-3.5 py-1.5 text-xs font-semibold text-matte-highlight sm:text-sm">
                   <span className="h-1.5 w-1.5 rounded-full bg-matte-gold" aria-hidden />
                   {t.hero.eyebrow}
                 </span>
-                <span className="block text-[2.1rem] font-extrabold leading-[1.3] text-matte-text sm:text-5xl lg:text-[3.35rem]">
+                <span className="t-display block text-balance text-[2.1rem] font-bold leading-[1.2] text-matte-text sm:text-[3rem]">
                   {t.hero.title}
                 </span>
               </h1>
-              <p className="mt-5 max-w-xl text-base leading-relaxed text-matte-secondary sm:text-lg">
+              <p className="t-lead mt-5 max-w-xl text-base leading-relaxed text-matte-secondary sm:text-lg">
                 {t.hero.description}
               </p>
               <div className="motion-safe:animate-slide-up mt-5 flex flex-wrap items-center gap-2 text-sm text-matte-muted">
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-matte-border px-2.5 py-1 text-matte-secondary"><InstagramIcon /> Instagram</span>
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-matte-border px-2.5 py-1 text-matte-secondary"><FacebookIcon /> Facebook</span>
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-matte-border px-2.5 py-1 text-matte-secondary"><WhatsAppIcon className="h-4 w-4" /> WhatsApp</span>
-                <span className="basis-full pt-1 sm:basis-auto sm:pt-0">{t.hero.worksWith}</span>
+                <span className="t-pretty basis-full pt-1 sm:basis-auto sm:pt-0">{t.hero.worksWith}</span>
               </div>
               <div className="motion-safe:animate-slide-up mt-8 flex flex-col gap-3 sm:flex-row">
                 <Link href={DEMO} className="btn-cyber-primary inline-flex items-center justify-center gap-2 px-7 py-4 text-base">
@@ -269,7 +272,7 @@ export default function ShopsLanding({ demoProducts }: { demoProducts: DemoProdu
               <div className="absolute -bottom-2 end-[-0.5rem] w-[30%] min-w-[7.5rem] max-w-[11rem] sm:end-[-1.5rem]">
                 <PhoneFrame src="/images/shops/demo-mobile.webp" alt={t.hero.mobileAlt} sizes="176px" priority />
               </div>
-              <span className="absolute -top-3 start-4 rounded-full border border-matte-teal/40 bg-matte-bg px-3 py-1 text-[11px] font-bold text-matte-teal shadow-lg">
+              <span className="t-label absolute -top-3 start-4 rounded-full border border-matte-teal/40 bg-matte-bg px-3 py-1 text-[11px] font-bold text-matte-teal shadow-lg">
                 {t.hero.demoLabel}
               </span>
             </div>
@@ -278,7 +281,7 @@ export default function ShopsLanding({ demoProducts }: { demoProducts: DemoProdu
           {/* Audiences */}
           <section className="mx-auto max-w-6xl px-4 pb-20 sm:px-6">
             <Reveal>
-              <h2 className="mb-6 text-center text-sm font-semibold text-matte-gold">{t.audiences.title}</h2>
+              <h2 className="t-label mb-6 text-center text-sm font-semibold text-matte-gold">{t.audiences.title}</h2>
             </Reveal>
             <ul className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
               {t.audiences.items.map((a, i) => (
@@ -286,7 +289,7 @@ export default function ShopsLanding({ demoProducts }: { demoProducts: DemoProdu
                     <Image src={a.image} alt="" fill sizes="(min-width: 1024px) 270px, 50vw" className="object-cover transition-transform duration-700 group-hover:scale-105" />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent" />
                     <div className="absolute inset-x-0 bottom-0 p-4">
-                      <h3 className="text-base font-bold text-white sm:text-lg">{a.title}</h3>
+                      <h3 className="t-title text-base font-bold text-white sm:text-lg">{a.title}</h3>
                       <p className="mt-1 text-xs leading-relaxed text-white/75 sm:text-sm">{a.text}</p>
                     </div>
                 </Reveal>
@@ -302,14 +305,14 @@ export default function ShopsLanding({ demoProducts }: { demoProducts: DemoProdu
                 {t.problems.items.map((p, i) => (
                   <Reveal as="li" key={p} delay={i * 0.04} className="flex h-full items-start gap-3 rounded-2xl border border-matte-border bg-matte-bg/60 p-5">
                       <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#C4866A]/15 text-sm font-bold text-[#E0A585]">?</span>
-                      <p className="text-[15px] leading-relaxed text-matte-secondary">{p}</p>
+                      <p className="t-body text-[15px] leading-relaxed text-matte-secondary">{p}</p>
                   </Reveal>
                 ))}
               </ul>
               <Reveal className="mt-8">
                 <div className="rounded-3xl border border-matte-gold/30 bg-gradient-to-br from-matte-gold/[0.12] to-transparent p-6 sm:p-8">
-                  <h3 className="text-xl font-extrabold text-matte-highlight sm:text-2xl">{t.problems.solutionTitle}</h3>
-                  <p className="mt-3 max-w-3xl text-base leading-relaxed text-matte-secondary">{t.problems.solution}</p>
+                  <h3 className="t-title-lg text-xl font-extrabold text-matte-highlight sm:text-2xl">{t.problems.solutionTitle}</h3>
+                  <p className="t-lead mt-3 max-w-3xl text-base leading-relaxed text-matte-secondary">{t.problems.solution}</p>
                 </div>
               </Reveal>
             </div>
@@ -326,7 +329,7 @@ export default function ShopsLanding({ demoProducts }: { demoProducts: DemoProdu
                         {benefitIcons[b.icon]}
                       </svg>
                     </span>
-                    <h3 className="mt-4 font-bold leading-snug text-matte-text">{b.title}</h3>
+                    <h3 className="t-title mt-4 font-bold leading-snug text-matte-text">{b.title}</h3>
                     <p className="mt-1.5 text-sm leading-relaxed text-matte-muted">{b.text}</p>
                 </Reveal>
               ))}
@@ -343,11 +346,11 @@ export default function ShopsLanding({ demoProducts }: { demoProducts: DemoProdu
           <section id="demo" className="scroll-mt-16 overflow-hidden bg-[#F7EFE5] py-20 text-[#2A1E1B] sm:py-28">
             <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-[0.9fr_1.1fr]">
               <Reveal>
-                <p className="inline-flex items-center gap-2 rounded-full bg-[#2A1E1B] px-3 py-1 text-xs font-bold text-[#F2C46D]">
+                <p className="t-label inline-flex items-center gap-2 rounded-full bg-[#2A1E1B] px-3 py-1 text-xs font-bold text-[#F2C46D]">
                   {t.demo.label}
                 </p>
-                <h2 className="mt-4 text-[1.9rem] font-extrabold leading-[1.3] sm:text-[2.6rem]">{t.demo.title}</h2>
-                <p className="mt-4 text-base leading-relaxed text-[#6B5249] sm:text-lg">{t.demo.description}</p>
+                <h2 className="t-heading mt-4 text-[1.9rem] font-extrabold leading-[1.3] sm:text-[2.6rem]">{t.demo.title}</h2>
+                <p className="t-lead mt-4 text-base leading-relaxed text-[#6B5249] sm:text-lg">{t.demo.description}</p>
                 <ul className="mt-6 grid gap-2.5">
                   {t.demo.points.map((p) => (
                     <li key={p} className="flex items-center gap-2.5 text-[15px] text-[#2A1E1B]">
@@ -359,11 +362,11 @@ export default function ShopsLanding({ demoProducts }: { demoProducts: DemoProdu
                   ))}
                 </ul>
                 <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
-                  <Link href={DEMO} className="inline-flex items-center justify-center gap-2 rounded-full bg-[#7A2E3A] px-7 py-4 text-base font-bold text-white shadow-[0_18px_40px_-16px_rgba(122,46,58,0.8)] transition-colors hover:bg-[#5C2030]">
+                  <Link href={DEMO} className="t-button inline-flex items-center justify-center gap-2 rounded-full bg-[#7A2E3A] px-7 py-4 text-base font-bold text-white shadow-[0_18px_40px_-16px_rgba(122,46,58,0.8)] transition-colors hover:bg-[#5C2030]">
                     {t.demo.cta}
                     <Arrow isRTL={isRTL} />
                   </Link>
-                  <Link href={`${DEMO}/admin`} className="text-center text-sm font-bold text-[#7A2E3A] underline-offset-4 hover:underline">
+                  <Link href={`${DEMO}/admin`} className="t-button text-center text-sm font-bold text-[#7A2E3A] underline-offset-4 hover:underline">
                     {t.demo.adminCta}
                   </Link>
                 </div>
@@ -379,7 +382,7 @@ export default function ShopsLanding({ demoProducts }: { demoProducts: DemoProdu
             </div>
 
             <div className="mx-auto mt-20 max-w-6xl px-4 sm:px-6">
-              <h3 className="mb-4 text-sm font-bold text-[#6B5249]">{t.demo.productsTitle}</h3>
+              <h3 className="t-label mb-4 text-sm font-bold text-[#6B5249]">{t.demo.productsTitle}</h3>
               <ul className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
                 {demoProducts.map((p) => (
                   <li key={p.id}>
@@ -413,7 +416,7 @@ export default function ShopsLanding({ demoProducts }: { demoProducts: DemoProdu
                       <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-matte-gold/40 font-mono text-sm text-matte-gold">
                         {String(i + 1).padStart(2, "0")}
                       </span>
-                      <span className="text-[15px] font-semibold leading-snug text-matte-secondary">{item}</span>
+                      <span className="t-body text-[15px] font-semibold leading-snug text-matte-secondary">{item}</span>
                   </Reveal>
                 ))}
               </ol>
@@ -462,7 +465,7 @@ export default function ShopsLanding({ demoProducts }: { demoProducts: DemoProdu
                 <div id="dash-panel" role="tabpanel" aria-labelledby={`dash-tab-${activeDash.id}`}>
                   <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                     <p className="text-sm text-matte-secondary">{activeDash.caption}</p>
-                    <span className={`rounded-full px-3 py-1 text-[11px] font-bold ${activeDash.store ? "bg-matte-teal/10 text-matte-teal" : "bg-matte-gold/10 text-matte-highlight"}`}>
+                    <span className={`t-label rounded-full px-3 py-1 text-[11px] font-bold ${activeDash.store ? "bg-matte-teal/10 text-matte-teal" : "bg-matte-gold/10 text-matte-highlight"}`}>
                       {activeDash.store ? t.dashboard.storeBadge : t.dashboard.catalogBadge}
                     </span>
                   </div>
@@ -493,11 +496,11 @@ export default function ShopsLanding({ demoProducts }: { demoProducts: DemoProdu
                     }`}
                   >
                     {pkg.highlight && (
-                      <span className="absolute -top-3 start-6 rounded-full bg-matte-gold px-3 py-1 text-[11px] font-bold text-matte-bg">
+                      <span className="t-label absolute -top-3 start-6 rounded-full bg-matte-gold px-3 py-1 text-[11px] font-bold text-matte-bg">
                         {t.packages.highlightLabel}
                       </span>
                     )}
-                    <h3 className="text-xl font-extrabold text-matte-text">{pkg.name}</h3>
+                    <h3 className="t-title-lg text-xl font-extrabold text-matte-text">{pkg.name}</h3>
                     <p className="mt-2 min-h-[3rem] text-sm leading-relaxed text-matte-muted">{pkg.forWho}</p>
                     <div className="mt-5 border-y border-matte-border py-5">
                       {pkg.price ? (
@@ -509,7 +512,7 @@ export default function ShopsLanding({ demoProducts }: { demoProducts: DemoProdu
                           </span>
                         </p>
                       ) : (
-                        <p className="text-xl font-extrabold leading-snug text-matte-highlight">{pkg.customPrice}</p>
+                        <p className="t-title-lg text-xl font-extrabold leading-snug text-matte-highlight">{pkg.customPrice}</p>
                       )}
                     </div>
                     <ul className="mt-5 space-y-2.5">
@@ -563,16 +566,16 @@ export default function ShopsLanding({ demoProducts }: { demoProducts: DemoProdu
               <div className="grid gap-5 lg:grid-cols-2">
                 <Reveal className="h-full">
                   <div className="h-full rounded-3xl border border-matte-border bg-matte-bg p-6 sm:p-7">
-                    <span className="rounded-full bg-matte-gold/10 px-3 py-1 text-xs font-bold text-matte-highlight">{t.hosting.oneTime.badge}</span>
-                    <h3 className="mt-4 text-xl font-extrabold text-matte-text">{t.hosting.oneTime.title}</h3>
-                    <p className="mt-2 text-[15px] leading-relaxed text-matte-secondary">{t.hosting.oneTime.text}</p>
+                    <span className="t-label rounded-full bg-matte-gold/10 px-3 py-1 text-xs font-bold text-matte-highlight">{t.hosting.oneTime.badge}</span>
+                    <h3 className="t-title-lg mt-4 text-xl font-extrabold text-matte-text">{t.hosting.oneTime.title}</h3>
+                    <p className="t-body mt-2 text-[15px] leading-relaxed text-matte-secondary">{t.hosting.oneTime.text}</p>
                   </div>
                 </Reveal>
                 <Reveal delay={0.06} className="h-full">
                   <div className="h-full rounded-3xl border border-matte-border bg-matte-bg p-6 sm:p-7">
-                    <span className="rounded-full bg-matte-teal/10 px-3 py-1 text-xs font-bold text-matte-teal">{t.hosting.annual.badge}</span>
-                    <h3 className="mt-4 text-xl font-extrabold text-matte-text">{t.hosting.annual.title}</h3>
-                    <p className="mt-2 text-[15px] leading-relaxed text-matte-secondary">{t.hosting.annual.text}</p>
+                    <span className="t-label rounded-full bg-matte-teal/10 px-3 py-1 text-xs font-bold text-matte-teal">{t.hosting.annual.badge}</span>
+                    <h3 className="t-title-lg mt-4 text-xl font-extrabold text-matte-text">{t.hosting.annual.title}</h3>
+                    <p className="t-body mt-2 text-[15px] leading-relaxed text-matte-secondary">{t.hosting.annual.text}</p>
                     <ul className="mt-4 grid gap-2 sm:grid-cols-2">
                       {t.hosting.annual.items.map((item) => (
                         <li key={item} className="flex items-start gap-2 text-sm text-matte-secondary">
@@ -605,7 +608,7 @@ export default function ShopsLanding({ demoProducts }: { demoProducts: DemoProdu
                       {i + 1}
                     </span>
                     <div>
-                      <h3 className="font-bold text-matte-text">{s.title}</h3>
+                      <h3 className="t-title font-bold text-matte-text">{s.title}</h3>
                       <p className="mt-1 text-sm leading-relaxed text-matte-muted">{s.text}</p>
                     </div>
                 </Reveal>
@@ -621,11 +624,11 @@ export default function ShopsLanding({ demoProducts }: { demoProducts: DemoProdu
             <Reveal>
               <div className="grid items-center gap-6 rounded-3xl border border-[#25D366]/25 bg-gradient-to-br from-[#25D366]/[0.08] via-matte-surface to-matte-surface p-6 sm:p-10 md:grid-cols-[1fr_auto]">
                 <div>
-                  <h2 className="text-2xl font-extrabold leading-snug text-matte-text sm:text-3xl">{t.review.title}</h2>
-                  <p className="mt-3 max-w-2xl text-base leading-relaxed text-matte-secondary">{t.review.description}</p>
+                  <h2 className="t-heading text-2xl font-extrabold leading-snug text-matte-text sm:text-3xl">{t.review.title}</h2>
+                  <p className="t-lead mt-3 max-w-2xl text-base leading-relaxed text-matte-secondary">{t.review.description}</p>
                   <p className="mt-4 max-w-2xl text-xs leading-relaxed text-matte-muted">{t.review.fine}</p>
                 </div>
-                <a href={reviewLink} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2 rounded-full bg-[#0F7A40] px-6 py-4 text-base font-bold text-white transition hover:bg-[#0B6635]">
+                <a href={reviewLink} target="_blank" rel="noopener noreferrer" className="t-button inline-flex items-center justify-center gap-2 rounded-full bg-[#0F7A40] px-6 py-4 text-base font-bold text-white transition hover:bg-[#0B6635]">
                   <WhatsAppIcon className="h-5 w-5" />
                   {t.review.cta}
                 </a>
@@ -637,10 +640,10 @@ export default function ShopsLanding({ demoProducts }: { demoProducts: DemoProdu
           <section className="relative overflow-hidden border-t border-matte-border py-20 sm:py-24">
             <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_60%_80%_at_50%_100%,rgba(201,169,110,0.16),transparent_70%)]" />
             <Reveal className="relative mx-auto max-w-2xl px-4 text-center">
-              <h2 className="text-3xl font-extrabold leading-snug text-matte-text sm:text-4xl">{t.final.title}</h2>
-              <p className="mt-3 text-base text-matte-secondary sm:text-lg">{t.final.text}</p>
+              <h2 className="t-heading text-3xl font-extrabold leading-snug text-matte-text sm:text-4xl">{t.final.title}</h2>
+              <p className="t-lead mt-3 text-base text-matte-secondary sm:text-lg">{t.final.text}</p>
               <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
-                <a href={generalLink} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2 rounded-full bg-[#0F7A40] px-7 py-4 text-base font-bold text-white transition hover:bg-[#0B6635]">
+                <a href={generalLink} target="_blank" rel="noopener noreferrer" className="t-button inline-flex items-center justify-center gap-2 rounded-full bg-[#0F7A40] px-7 py-4 text-base font-bold text-white transition hover:bg-[#0B6635]">
                   <WhatsAppIcon className="h-5 w-5" />
                   {t.final.cta}
                 </a>
@@ -657,7 +660,7 @@ export default function ShopsLanding({ demoProducts }: { demoProducts: DemoProdu
             <p>
               © {new Date().getFullYear()} {t.footer.by}. {t.footer.rights}
             </p>
-            <Link href="/" className="text-matte-gold hover:text-matte-highlight">
+            <Link href="/" prefetch={false} className="text-matte-gold hover:text-matte-highlight">
               {t.footer.portfolio}
             </Link>
           </div>

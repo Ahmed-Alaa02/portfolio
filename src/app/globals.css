@@ -227,7 +227,143 @@ html[dir="rtl"] ul:not(.list-inside) {
    Cairo; these selectors are specific enough to give the business surfaces
    their own (preloaded) faces while keeping that inheritance for children. */
 html[dir="rtl"] .shops-root {
-  font-family: var(--font-shops-ar), var(--font-cairo), system-ui, sans-serif;
+  font-family: var(--font-shops-ar), system-ui, sans-serif;
+}
+
+/* ---- /shops Arabic type system (IBM Plex Sans Arabic) ----
+   Applies only to the Arabic page (dir="rtl"); English /shops keeps its
+   existing styles, and the portfolio and demo store are unaffected.
+
+   Weights: 400 for reading text, 500 for labels, badges, buttons and
+   emphasis, 600 for headings and prices. Nothing heavier is loaded, so the
+   utility classes used for English are mapped onto those three.
+   Arabic is never letter-spaced; line heights are generous because Arabic
+   letterforms have tall ascenders, deep descenders and dots/marks. */
+html[dir="rtl"] .shops-root .font-extrabold,
+html[dir="rtl"] .shops-root .font-bold {
+  font-weight: 600;
+}
+
+html[dir="rtl"] .shops-root .font-semibold,
+html[dir="rtl"] .shops-root .btn-cyber-primary,
+html[dir="rtl"] .shops-root .btn-cyber-secondary,
+html[dir="rtl"] .shops-root .t-button {
+  font-weight: 500;
+}
+
+/* Display: the hero slogan. Set like a brand headline, not a banner.
+   The measure (max-width) keeps the short slogan as two balanced lines
+   ("منتجاتك تستاهل / أكتر من بوست.") at every width instead of one long
+   line on tablets; nothing forces the break itself. */
+html[dir="rtl"] .shops-root .t-display {
+  font-size: 2.25rem; /* 36px */
+  line-height: 1.36;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-wrap: balance;
+  max-width: 11em;
+}
+
+/* Section headings. */
+html[dir="rtl"] .shops-root .t-heading {
+  font-size: 1.625rem; /* 26px */
+  line-height: 1.5;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-wrap: balance;
+}
+
+/* Titles: package names, card headings, sub-sections. */
+html[dir="rtl"] .shops-root .t-title-lg {
+  font-size: 1.25rem; /* 20px */
+  line-height: 1.55;
+  font-weight: 600;
+  text-wrap: balance;
+}
+
+html[dir="rtl"] .shops-root .t-title {
+  font-size: 1.0625rem; /* 17px */
+  line-height: 1.6;
+  font-weight: 600;
+  text-wrap: balance;
+}
+
+/* Reading text. */
+html[dir="rtl"] .shops-root .t-lead {
+  font-size: 1.0625rem; /* 17px */
+  line-height: 1.95;
+  font-weight: 400;
+  text-wrap: pretty;
+}
+
+html[dir="rtl"] .shops-root .t-body {
+  font-size: 0.9375rem; /* 15px */
+  line-height: 1.85;
+  text-wrap: pretty;
+}
+
+html[dir="rtl"] .shops-root .t-note {
+  font-size: 0.8125rem; /* 13px */
+  line-height: 1.85;
+}
+
+/* Paragraphs and list items avoid a single word stranded on the last line. */
+html[dir="rtl"] .shops-root p,
+html[dir="rtl"] .shops-root li,
+html[dir="rtl"] .shops-root .t-pretty {
+  text-wrap: pretty;
+}
+
+/* Small UI text (eyebrows, badges, tags): never bold. */
+html[dir="rtl"] .shops-root .t-label {
+  font-weight: 500;
+  line-height: 1.6;
+}
+
+/* Very narrow phones (under 360px): one step down. */
+@media (max-width: 359px) {
+  html[dir="rtl"] .shops-root .t-display {
+    font-size: 2rem; /* 32px */
+  }
+}
+
+@media (min-width: 640px) {
+  html[dir="rtl"] .shops-root .t-display {
+    font-size: 2.75rem; /* 44px */
+    line-height: 1.34;
+  }
+
+  html[dir="rtl"] .shops-root .t-heading {
+    font-size: 1.875rem; /* 30px */
+  }
+
+  html[dir="rtl"] .shops-root .t-title-lg {
+    font-size: 1.375rem; /* 22px */
+  }
+
+  html[dir="rtl"] .shops-root .t-lead {
+    font-size: 1.125rem; /* 18px */
+  }
+}
+
+/* From 1024px the hero shares its row with the mockups. */
+@media (min-width: 1024px) {
+  html[dir="rtl"] .shops-root .t-display {
+    font-size: 3rem; /* 48px */
+    line-height: 1.32;
+  }
+
+  html[dir="rtl"] .shops-root .t-heading {
+    font-size: 2.125rem; /* 34px */
+    line-height: 1.45;
+  }
+}
+
+@media (min-width: 1280px) {
+  html[dir="rtl"] .shops-root .t-display {
+    font-size: 3.25rem; /* 52px */
+    line-height: 1.32;
+  }
 }
 
 html .farha-root {
