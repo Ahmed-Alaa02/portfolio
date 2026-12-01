@@ -389,6 +389,76 @@ html .farha-root .farha-display {
   outline-offset: 2px;
 }
 
+/* Fictional "Lumina" dental clinic demo (/demo/dental-clinic). */
+html .lumina-root {
+  font-family: var(--font-lumina), system-ui, sans-serif;
+}
+
+.lumina-root {
+  background: #f5f8f7;
+  color: #10323a;
+  min-height: 100vh;
+}
+
+/* English session on a page prerendered in Arabic: keep the content hidden
+   (the light background still paints) until the English copy has rendered. */
+html[data-lang-pending] .lumina-root > *,
+html[data-lang-pending] .sofra-root > * {
+  visibility: hidden;
+}
+
+.lumina-root ::selection {
+  background: #dcefea;
+}
+
+.lumina-root :focus-visible {
+  outline: 2px solid #0e5e6f;
+  outline-offset: 2px;
+}
+
+/* Fictional "Sofra" restaurant demo (/demo/restaurant): Almarai for text,
+   Aref Ruqaa for Arabic display type and Fraunces for English display type.
+   The wordmark always uses Aref Ruqaa. */
+html .sofra-root {
+  font-family: var(--font-sofra-body), system-ui, sans-serif;
+}
+
+html .sofra-root .sofra-display,
+html .sofra-root .sofra-brand {
+  font-family: var(--font-sofra-ruqaa), var(--font-sofra-body), serif;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+html[lang="en"] .sofra-root .sofra-display {
+  font-family: var(--font-sofra-serif), Georgia, serif;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.sofra-root {
+  background: #f4ebdd;
+  color: #1e2a22;
+  min-height: 100vh;
+}
+
+.sofra-root ::selection {
+  background: #f6e2b5;
+}
+
+.sofra-root :focus-visible {
+  outline: 2px solid #c4532f;
+  outline-offset: 2px;
+}
+
+/* Hide the scrollbar of horizontally scrolling strips (still scrollable). */
+.sofra-root .no-scrollbar {
+  scrollbar-width: none;
+}
+.sofra-root .no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 /* Hide native number spinners inside quantity steppers */
 .qty-input::-webkit-outer-spin-button,
 .qty-input::-webkit-inner-spin-button {
@@ -412,8 +482,12 @@ html .farha-root .farha-display {
    for layout (grids, chips, steps), so they opt out of that indent. */
 html[dir="rtl"] .farha-root ul:not(.list-inside),
 html[dir="rtl"] .shops-root ul:not(.list-inside),
+html[dir="rtl"] .lumina-root ul:not(.list-inside),
+html[dir="rtl"] .sofra-root ul:not(.list-inside),
 html[dir="rtl"] .farha-root ol,
-html[dir="rtl"] .shops-root ol {
+html[dir="rtl"] .shops-root ol,
+html[dir="rtl"] .lumina-root ol,
+html[dir="rtl"] .sofra-root ol {
   padding-right: 0;
 }
 

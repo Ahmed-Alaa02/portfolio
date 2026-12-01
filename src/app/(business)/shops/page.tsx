@@ -13,7 +13,7 @@ const demoProducts: DemoProductPreview[] = ["blush-box", "red-roses-box", "heart
 const serviceJsonLd = {
   "@context": "https://schema.org",
   "@type": "Service",
-  name: "تصميم وتطوير مواقع للمحلات والبراندات الصغيرة",
+  name: "تصميم وتطوير مواقع للمحلات والعيادات والمطاعم والمشاريع الصغيرة",
   serviceType: "Website design and development",
   url: `${SITE_URL}/shops`,
   areaServed: { "@type": "Country", name: "Egypt" },

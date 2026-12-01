@@ -83,6 +83,24 @@ export const en = {
     goToContact: "Go to Contact Form",
     openDemo: "Open Demo",
     projectsList: {
+      luminaDemo: {
+        title: "Lumina Dental — Appointment Booking Demo",
+        category: "Concept Project / Appointment Booking",
+        badge: "Fictional demo — not a client project",
+        description:
+          "A demo dental clinic website with online appointment booking: services and doctors, genuinely free time slots, rescheduling by booking code, and a clinic dashboard.",
+        fullDescription:
+          "A fictional bilingual (Arabic/English) dental clinic built to demonstrate an appointment booking system. Visitors book in five steps (service, branch and doctor, day and time, details, review), only free 30-minute slots can be chosen, and bookings can be rescheduled or cancelled with a booking code. The demo dashboard includes a daily calendar per doctor, appointment status management, doctor schedules and service prices, and every change appears on the site immediately. All clinics, doctors and appointments are fictional; no personal details are stored.",
+      },
+      sofraDemo: {
+        title: "Sofra Kitchen — Restaurant Website Demo",
+        category: "Concept Project / Restaurant Website",
+        badge: "Fictional demo — not a client project",
+        description:
+          "A demo restaurant website with an interactive photo menu, QR table ordering, pickup and delivery orders, table reservations and a management dashboard.",
+        fullDescription:
+          "A fictional bilingual (Arabic/English) Egyptian restaurant built to demonstrate a complete restaurant website: a searchable menu with dietary filters, dish sizes and extras, a basket with delivery fees by area, a QR table mode that sends orders to the waiter, table reservations, and live open/closed status for three branches. The demo dashboard manages orders, reservations, the menu (prices, sold-out dishes, sections) and branch opening hours. All dishes, branches, orders and reservations are fictional; no personal details are stored.",
+      },
       giftShopDemo: {
         title: "Gift Shop — E-commerce Demo",
         category: "Concept Project / E-commerce",

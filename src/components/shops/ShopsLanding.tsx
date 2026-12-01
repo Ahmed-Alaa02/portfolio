@@ -2,63 +2,39 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useLanguageState } from "@/context/LanguageState";
 import { shopsContent } from "@/locales/shops";
 import { SITE_DOMAIN, WHATSAPP_MESSAGES, whatsappLink } from "@/config/site";
 import WhatsAppButton, { WhatsAppIcon } from "@/components/ui/WhatsAppButton";
 import { BrowserFrame, PhoneFrame } from "@/components/ui/DeviceFrames";
+import DemoShowcase, { ConsultBand, type DemoProductPreview } from "./DemoShowcase";
+import RealProjects from "./RealProjects";
+import DashboardShowcase from "./DashboardShowcase";
+import { accentOf } from "./accents";
+import { Arrow, Check, Reveal, SectionHeading } from "./parts";
 
-const DEMO = "/demo/gift-shop";
+export type { DemoProductPreview };
 
-/* ---------- small building blocks ---------- */
+/** Hero previews: the three demos, each with a real screenshot. */
+const HERO_PREVIEWS = {
+  store: { href: "/demo/gift-shop", src: "/images/shops/hero/farha.webp" },
+  booking: { href: "/demo/dental-clinic", src: "/images/shops/hero/lumina.webp" },
+  restaurant: { href: "/demo/restaurant", src: "/images/shops/hero/sofra-mobile.webp" },
+} as const;
 
-function Reveal({
-  children,
-  className = "",
-  delay = 0,
-  as = "div",
-}: {
-  children: ReactNode;
-  className?: string;
-  delay?: number;
-  as?: "div" | "li";
-}) {
-  // Pure CSS (scroll-driven animation, see .reveal in globals.css): content
-  // is never hidden while JavaScript loads, and browsers without support or
-  // with reduced motion simply show it. `delay` staggers the scroll range.
-  const Tag = as;
-  const style = delay
-    ? ({ "--reveal-start": `${Math.round(delay * 60)}%` } as CSSProperties)
-    : undefined;
+/** A demo's label, in its own accent, pinned to a hero preview. */
+function PreviewChip({ id, label, className = "" }: { id: string; label: string; className?: string }) {
+  const a = accentOf(id);
   return (
-    <Tag className={`reveal ${className}`} style={style}>
-      {children}
-    </Tag>
+    <span className={`absolute z-30 rounded-full bg-matte-bg shadow-[0_10px_30px_-10px_rgba(0,0,0,0.9)] ${className}`}>
+      <span className={`t-label inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1 text-[11px] font-bold sm:text-xs ${a.chip}`}>
+        <span className={`h-1.5 w-1.5 rounded-full ${a.dot}`} aria-hidden />
+        {label}
+      </span>
+    </span>
   );
 }
-
-function SectionHeading({ eyebrow, title, intro, center = false }: { eyebrow?: string; title: string; intro?: string; center?: boolean }) {
-  return (
-    <Reveal className={`mb-10 sm:mb-12 ${center ? "mx-auto max-w-2xl text-center" : "max-w-2xl"}`}>
-      {eyebrow && <p className="t-label mb-3 text-sm font-semibold text-matte-gold">{eyebrow}</p>}
-      <h2 className="t-heading text-[1.75rem] font-extrabold leading-[1.35] text-matte-text sm:text-4xl">{title}</h2>
-      {intro && <p className="t-lead mt-4 text-base leading-relaxed text-matte-secondary sm:text-lg">{intro}</p>}
-    </Reveal>
-  );
-}
-
-const Check = ({ className = "h-4 w-4" }: { className?: string }) => (
-  <svg className={className} viewBox="0 0 20 20" fill="currentColor" aria-hidden>
-    <path fillRule="evenodd" d="M16.704 5.29a1 1 0 010 1.42l-7.5 7.5a1 1 0 01-1.414 0l-3.5-3.5a1 1 0 111.414-1.42l2.793 2.795 6.793-6.795a1 1 0 011.414 0z" clipRule="evenodd" />
-  </svg>
-);
-
-const Arrow = ({ isRTL, className = "h-4 w-4" }: { isRTL: boolean; className?: string }) => (
-  <svg className={`${className} ${isRTL ? "rotate-180" : ""}`} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden>
-    <path strokeLinecap="round" strokeLinejoin="round" d="M5 12h14M13 6l6 6-6 6" />
-  </svg>
-);
 
 const benefitIcons: Record<string, ReactNode> = {
   link: <path d="M10 14a4 4 0 005.66 0l3-3a4 4 0 00-5.66-5.66l-1 1M14 10a4 4 0 00-5.66 0l-3 3a4 4 0 005.66 5.66l1-1" />,
@@ -133,16 +109,10 @@ const FacebookIcon = () => (
 
 /* ---------- page ---------- */
 
-/** A few demo products, prepared on the server so the demo store's full data
- *  module isn't shipped to this page. */
-export type DemoProductPreview = { id: string; name: string; price: string; image: string };
-
 export default function ShopsLanding({ demoProducts }: { demoProducts: DemoProductPreview[] }) {
   const { language, isRTL, toggleLanguage } = useLanguageState();
   const t = shopsContent[language];
   const [menuOpen, setMenuOpen] = useState(false);
-  const [activeTab, setActiveTab] = useState(t.dashboard.tabs[0].id);
-  const activeDash = t.dashboard.tabs.find((x) => x.id === activeTab) ?? t.dashboard.tabs[0];
 
   const generalLink = whatsappLink(WHATSAPP_MESSAGES.general);
   const reviewLink = whatsappLink(WHATSAPP_MESSAGES.pageReview);
@@ -152,6 +122,23 @@ export default function ShopsLanding({ demoProducts }: { demoProducts: DemoProdu
     document.documentElement.lang = language;
     document.documentElement.dir = isRTL ? "rtl" : "ltr";
   }, [language, isRTL]);
+
+  // The browser tab title follows the chosen language. The server sends the
+  // Arabic title, and Next.js can re-apply it after this effect has run (its
+  // metadata may finish rendering later), so put the chosen title back
+  // whenever it's replaced by the other /shops title. Titles of other pages
+  // are never touched, so navigating away isn't affected.
+  useEffect(() => {
+    const wanted = t.meta.title;
+    const shopsTitles = new Set(Object.values(shopsContent).map((c) => c.meta.title));
+    const apply = () => {
+      if (document.title !== wanted && shopsTitles.has(document.title)) document.title = wanted;
+    };
+    apply();
+    const observer = new MutationObserver(apply);
+    observer.observe(document.head, { childList: true, subtree: true, characterData: true });
+    return () => observer.disconnect();
+  }, [t]);
 
   return (
     <>
@@ -256,10 +243,10 @@ export default function ShopsLanding({ demoProducts }: { demoProducts: DemoProdu
                 <span className="t-pretty basis-full pt-1 sm:basis-auto sm:pt-0">{t.hero.worksWith}</span>
               </div>
               <div className="motion-safe:animate-slide-up mt-8 flex flex-col gap-3 sm:flex-row">
-                <Link href={DEMO} className="btn-cyber-primary inline-flex items-center justify-center gap-2 px-7 py-4 text-base">
+                <a href="#demo" className="btn-cyber-primary inline-flex items-center justify-center gap-2 px-7 py-4 text-base">
                   {t.hero.primaryCta}
                   <Arrow isRTL={isRTL} />
-                </Link>
+                </a>
                 <a href={reviewLink} target="_blank" rel="noopener noreferrer" className="btn-cyber-secondary inline-flex items-center justify-center gap-2 px-7 py-4 text-base">
                   <WhatsAppIcon className="h-5 w-5 text-[#25D366]" />
                   {t.hero.secondaryCta}
@@ -267,14 +254,30 @@ export default function ShopsLanding({ demoProducts }: { demoProducts: DemoProdu
               </div>
             </div>
 
-            <div className="motion-safe-only relative mx-auto w-full max-w-xl animate-fade-in pb-10 lg:max-w-none">
-              <BrowserFrame src="/images/shops/demo-desktop.webp" alt={t.hero.desktopAlt} url={`${SITE_DOMAIN}${DEMO}`} priority sizes="(min-width: 1024px) 560px, 92vw" />
-              <div className="absolute -bottom-2 end-[-0.5rem] w-[30%] min-w-[7.5rem] max-w-[11rem] sm:end-[-1.5rem]">
-                <PhoneFrame src="/images/shops/demo-mobile.webp" alt={t.hero.mobileAlt} sizes="176px" priority />
-              </div>
-              <span className="t-label absolute -top-3 start-4 rounded-full border border-matte-teal/40 bg-matte-bg px-3 py-1 text-[11px] font-bold text-matte-teal shadow-lg">
-                {t.hero.demoLabel}
-              </span>
+            {/* Three demos, layered: the store behind, the clinic in front, the restaurant on a phone. */}
+            <div className="motion-safe-only relative mx-auto w-full max-w-xl animate-fade-in pb-4 pt-5 lg:max-w-none" data-testid="hero-previews">
+              {(() => {
+                const [store, booking, restaurant] = t.hero.previews;
+                return (
+                  <>
+                    <span className="t-label absolute -top-1 left-0 z-30 rounded-full border border-matte-teal/40 bg-matte-bg px-3 py-1 text-[11px] font-bold text-matte-teal shadow-lg">
+                      {t.hero.demoLabel}
+                    </span>
+                    <Link href={HERO_PREVIEWS.store.href} data-preview="store" aria-label={`${store.label}: ${store.alt}`} className="group relative z-0 block w-[80%] pt-3.5">
+                      <PreviewChip id="store" label={store.label} className="right-4 top-0" />
+                      <BrowserFrame src={HERO_PREVIEWS.store.src} alt={store.alt} url={`${SITE_DOMAIN}${HERO_PREVIEWS.store.href}`} priority sizes="(min-width: 1024px) 440px, 74vw" className="opacity-95" />
+                    </Link>
+                    <Link href={HERO_PREVIEWS.booking.href} data-preview="booking" aria-label={`${booking.label}: ${booking.alt}`} className="group relative z-10 -mt-[30%] ms-auto block w-[80%]">
+                      <PreviewChip id="booking" label={booking.label} className="-bottom-3 end-3" />
+                      <BrowserFrame src={HERO_PREVIEWS.booking.src} alt={booking.alt} url={`${SITE_DOMAIN}${HERO_PREVIEWS.booking.href}`} priority sizes="(min-width: 1024px) 440px, 74vw" />
+                    </Link>
+                    <Link href={HERO_PREVIEWS.restaurant.href} data-preview="restaurant" aria-label={`${restaurant.label}: ${restaurant.alt}`} className="group absolute bottom-0 start-[4%] z-20 block w-[24%] min-w-[5.75rem] max-w-[9.5rem]">
+                      <PreviewChip id="restaurant" label={restaurant.label} className="-top-3 start-1/2 -translate-x-1/2 rtl:translate-x-1/2" />
+                      <PhoneFrame src={HERO_PREVIEWS.restaurant.src} alt={restaurant.alt} sizes="152px" />
+                    </Link>
+                  </>
+                );
+              })()}
             </div>
           </section>
 
@@ -283,14 +286,24 @@ export default function ShopsLanding({ demoProducts }: { demoProducts: DemoProdu
             <Reveal>
               <h2 className="t-label mb-6 text-center text-sm font-semibold text-matte-gold">{t.audiences.title}</h2>
             </Reveal>
-            <ul className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+            <ul className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-5" data-testid="audiences">
               {t.audiences.items.map((a, i) => (
-                <Reveal as="li" key={a.title} delay={i * 0.05} className="group relative aspect-[4/5] overflow-hidden rounded-3xl border border-matte-border sm:aspect-[4/4.6]">
-                    <Image src={a.image} alt="" fill sizes="(min-width: 1024px) 270px, 50vw" className="object-cover transition-transform duration-700 group-hover:scale-105" />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent" />
+                <Reveal
+                  as="li"
+                  key={a.title}
+                  delay={i * 0.05}
+                  className={`group relative overflow-hidden rounded-3xl border border-matte-border ${
+                    i === 0 ? "col-span-2 aspect-[16/10] sm:aspect-[16/8] lg:col-span-1 lg:aspect-[3/4.4]" : "aspect-[3/4.4]"
+                  }`}
+                >
+                    <Image src={a.image} alt="" fill sizes={i === 0 ? "(min-width: 1024px) 220px, 100vw" : "(min-width: 1024px) 220px, 50vw"} className="object-cover transition-transform duration-700 group-hover:scale-105" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/35 to-black/10" />
+                    <span className="t-label absolute start-3 top-3 rounded-full border border-matte-gold/35 bg-black/60 px-2.5 py-1 text-[11px] font-semibold text-matte-highlight backdrop-blur-sm">
+                      {a.solution}
+                    </span>
                     <div className="absolute inset-x-0 bottom-0 p-4">
-                      <h3 className="t-title text-base font-bold text-white sm:text-lg">{a.title}</h3>
-                      <p className="mt-1 text-xs leading-relaxed text-white/75 sm:text-sm">{a.text}</p>
+                      <h3 className="t-title text-base font-bold leading-snug text-white">{a.title}</h3>
+                      <p className="mt-1 text-xs leading-relaxed text-white/80 sm:text-[13px]">{a.text}</p>
                     </div>
                 </Reveal>
               ))}
@@ -342,64 +355,14 @@ export default function ShopsLanding({ demoProducts }: { demoProducts: DemoProdu
             </Reveal>
           </section>
 
-          {/* 4 — Demo */}
-          <section id="demo" className="scroll-mt-16 overflow-hidden bg-[#F7EFE5] py-20 text-[#2A1E1B] sm:py-28">
-            <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-[0.9fr_1.1fr]">
-              <Reveal>
-                <p className="t-label inline-flex items-center gap-2 rounded-full bg-[#2A1E1B] px-3 py-1 text-xs font-bold text-[#F2C46D]">
-                  {t.demo.label}
-                </p>
-                <h2 className="t-heading mt-4 text-[1.9rem] font-extrabold leading-[1.3] sm:text-[2.6rem]">{t.demo.title}</h2>
-                <p className="t-lead mt-4 text-base leading-relaxed text-[#6B5249] sm:text-lg">{t.demo.description}</p>
-                <ul className="mt-6 grid gap-2.5">
-                  {t.demo.points.map((p) => (
-                    <li key={p} className="flex items-center gap-2.5 text-[15px] text-[#2A1E1B]">
-                      <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#7A2E3A] text-white">
-                        <Check className="h-3.5 w-3.5" />
-                      </span>
-                      {p}
-                    </li>
-                  ))}
-                </ul>
-                <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
-                  <Link href={DEMO} className="t-button inline-flex items-center justify-center gap-2 rounded-full bg-[#7A2E3A] px-7 py-4 text-base font-bold text-white shadow-[0_18px_40px_-16px_rgba(122,46,58,0.8)] transition-colors hover:bg-[#5C2030]">
-                    {t.demo.cta}
-                    <Arrow isRTL={isRTL} />
-                  </Link>
-                  <Link href={`${DEMO}/admin`} className="t-button text-center text-sm font-bold text-[#7A2E3A] underline-offset-4 hover:underline">
-                    {t.demo.adminCta}
-                  </Link>
-                </div>
-                <p className="mt-4 text-xs text-[#6B5249]">{t.demo.note}</p>
-              </Reveal>
+          {/* 4 — Demos: one per kind of business */}
+          <DemoShowcase t={t} isRTL={isRTL} products={demoProducts} />
 
-              <Reveal delay={0.1} className="relative">
-                <BrowserFrame src="/images/shops/demo-listing-desktop.webp" alt={t.hero.desktopAlt} url={`${SITE_DOMAIN}${DEMO}/products`} sizes="(min-width: 1024px) 600px, 92vw" className="shadow-[0_50px_100px_-40px_rgba(42,30,27,0.6)]" />
-                <div className="absolute -bottom-8 start-[-0.75rem] w-[30%] min-w-[7.5rem] max-w-[11rem]">
-                  <PhoneFrame src="/images/shops/demo-product-mobile.webp" alt={t.hero.mobileAlt} sizes="176px" />
-                </div>
-              </Reveal>
-            </div>
+          {/* Real, completed projects (not concept demos) */}
+          <RealProjects copy={t.realProjects} />
 
-            <div className="mx-auto mt-20 max-w-6xl px-4 sm:px-6">
-              <h3 className="t-label mb-4 text-sm font-bold text-[#6B5249]">{t.demo.productsTitle}</h3>
-              <ul className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-                {demoProducts.map((p) => (
-                  <li key={p.id}>
-                    <Link href={`${DEMO}/products/${p.id}`} className="group block overflow-hidden rounded-3xl bg-white shadow-[0_18px_40px_-30px_rgba(42,30,27,0.5)]">
-                      <span className="relative block aspect-square overflow-hidden bg-[#F4EADF]">
-                        <Image src={p.image} alt={p.name} fill sizes="(min-width: 1024px) 270px, 50vw" className="object-cover transition-transform duration-500 group-hover:scale-105" />
-                      </span>
-                      <span className="block p-4" dir="rtl" lang="ar">
-                        <span className="block text-sm font-bold text-[#2A1E1B]">{p.name}</span>
-                        <span className="mt-1 block text-sm font-extrabold text-[#7A2E3A]">{p.price}</span>
-                      </span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </section>
+          {/* Every business is different — talk to us */}
+          <ConsultBand t={t} isRTL={isRTL} />
 
           {/* Done for you */}
           <section className="mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-28">
@@ -423,72 +386,38 @@ export default function ShopsLanding({ demoProducts }: { demoProducts: DemoProdu
             </div>
           </section>
 
-          {/* 5 — Dashboard */}
-          <section id="dashboard" className="scroll-mt-16 border-y border-matte-border bg-matte-surface/60 py-20 sm:py-28">
-            <div className="mx-auto max-w-6xl px-4 sm:px-6">
-              <SectionHeading title={t.dashboard.title} intro={t.dashboard.description} />
-              <div className="grid gap-8 lg:grid-cols-[280px_1fr]">
-                <div>
-                  <div role="tablist" aria-label={t.dashboard.title} className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 lg:mx-0 lg:flex-col lg:px-0">
-                    {t.dashboard.tabs.map((tab) => (
-                      <button
-                        key={tab.id}
-                        id={`dash-tab-${tab.id}`}
-                        type="button"
-                        role="tab"
-                        aria-selected={activeTab === tab.id}
-                        aria-controls="dash-panel"
-                        onClick={() => setActiveTab(tab.id)}
-                        className={`shrink-0 rounded-2xl border px-4 py-3 text-start text-sm font-semibold transition-colors ${
-                          activeTab === tab.id
-                            ? "border-matte-gold/50 bg-matte-gold/10 text-matte-highlight"
-                            : "border-matte-border text-matte-muted hover:text-matte-text"
-                        }`}
-                      >
-                        {tab.label}
-                      </button>
-                    ))}
-                  </div>
-                  <div className="mt-6 hidden rounded-2xl border border-matte-border bg-matte-bg p-5 lg:block">
-                    <p className="text-sm font-bold text-matte-text">{t.dashboard.abilitiesTitle}</p>
-                    <ul className="mt-3 space-y-2">
-                      {t.dashboard.abilities.map((a) => (
-                        <li key={a} className="flex items-center gap-2 text-sm text-matte-secondary">
-                          <Check className="h-4 w-4 text-matte-gold" />
-                          {a}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                </div>
-
-                <div id="dash-panel" role="tabpanel" aria-labelledby={`dash-tab-${activeDash.id}`}>
-                  <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                    <p className="text-sm text-matte-secondary">{activeDash.caption}</p>
-                    <span className={`t-label rounded-full px-3 py-1 text-[11px] font-bold ${activeDash.store ? "bg-matte-teal/10 text-matte-teal" : "bg-matte-gold/10 text-matte-highlight"}`}>
-                      {activeDash.store ? t.dashboard.storeBadge : t.dashboard.catalogBadge}
-                    </span>
-                  </div>
-                  <BrowserFrame key={activeDash.id} src={activeDash.image} alt={`${activeDash.label} — ${t.dashboard.previewNote}`} url={`${SITE_DOMAIN}${DEMO}/admin`} sizes="(min-width: 1024px) 800px, 92vw" />
-                  <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                    <p className="text-xs text-matte-muted">{t.dashboard.previewNote}</p>
-                    <Link href={`${DEMO}/admin`} className="btn-cyber-secondary inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm">
-                      {t.dashboard.cta}
-                      <Arrow isRTL={isRTL} />
-                    </Link>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </section>
+          {/* 5 — Dashboards: one per kind of business */}
+          <DashboardShowcase t={t} isRTL={isRTL} />
 
           {/* 6 — Packages */}
           <section id="packages" className="mx-auto max-w-6xl scroll-mt-16 px-4 py-20 sm:px-6 sm:py-28">
             <SectionHeading title={t.packages.title} intro={t.packages.intro} center />
-            <div className="grid gap-5 lg:grid-cols-3 lg:items-stretch">
+            {/* The three kinds of service, each with an example demo where there is one. */}
+            <ul className="mb-12 grid gap-3 md:grid-cols-3" data-testid="service-groups">
+              {t.packages.groups.map((g, i) => (
+                <Reveal as="li" key={g.id} delay={i * 0.05} className="h-full">
+                  <div className="flex h-full flex-col rounded-2xl border border-matte-border bg-matte-surface/70 p-5" data-group={g.id}>
+                    <div className="flex items-center gap-3">
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-matte-gold/50 font-mono text-sm font-bold text-matte-gold">{g.id}</span>
+                      <h3 className="t-title font-bold leading-snug text-matte-text">{g.title}</h3>
+                    </div>
+                    <p className="mt-3 text-sm leading-relaxed text-matte-secondary">{g.text}</p>
+                    <p className="mt-2 text-xs text-matte-muted">{g.fit}</p>
+                    {g.example && g.exampleHref && (
+                      <Link href={g.exampleHref} className="mt-auto inline-flex items-center gap-1.5 pt-4 text-sm font-bold text-matte-gold hover:text-matte-highlight">
+                        {g.example}
+                        <Arrow isRTL={isRTL} />
+                      </Link>
+                    )}
+                  </div>
+                </Reveal>
+              ))}
+            </ul>
+            <div className="grid gap-5 md:grid-cols-2 lg:items-stretch">
               {t.packages.items.map((pkg, i) => (
-                <Reveal key={pkg.id} delay={i * 0.06} className="h-full">
+                <Reveal key={pkg.id} delay={(i % 2) * 0.06} className="h-full">
                   <article
+                    data-package={pkg.id}
                     className={`relative flex h-full flex-col rounded-3xl border p-6 sm:p-7 ${
                       pkg.highlight
                         ? "border-matte-gold/60 bg-gradient-to-b from-matte-gold/[0.12] to-matte-surface shadow-[0_40px_90px_-50px_rgba(201,169,110,0.6)]"
@@ -500,6 +429,10 @@ export default function ShopsLanding({ demoProducts }: { demoProducts: DemoProdu
                         {t.packages.highlightLabel}
                       </span>
                     )}
+                    <span className="t-label mb-3 inline-flex w-fit items-center gap-2 text-xs font-semibold text-matte-muted">
+                      <span className="flex h-6 w-6 items-center justify-center rounded-full border border-matte-border font-mono text-[11px] text-matte-gold">{pkg.group}</span>
+                      {t.packages.groups.find((g) => g.id === pkg.group)?.title}
+                    </span>
                     <h3 className="t-title-lg text-xl font-extrabold text-matte-text">{pkg.name}</h3>
                     <p className="mt-2 min-h-[3rem] text-sm leading-relaxed text-matte-muted">{pkg.forWho}</p>
                     <div className="mt-5 border-y border-matte-border py-5">
@@ -647,9 +580,9 @@ export default function ShopsLanding({ demoProducts }: { demoProducts: DemoProdu
                   <WhatsAppIcon className="h-5 w-5" />
                   {t.final.cta}
                 </a>
-                <Link href={DEMO} className="btn-cyber-secondary inline-flex items-center justify-center px-7 py-4 text-base">
+                <a href="#demo" className="btn-cyber-secondary inline-flex items-center justify-center px-7 py-4 text-base">
                   {t.final.demo}
-                </Link>
+                </a>
               </div>
             </Reveal>
           </section>

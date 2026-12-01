@@ -6,7 +6,9 @@ export type ProjectData = {
     | "lmsDashboard"
     | "taskr"
     | "shehabHousing"
-    | "giftShopDemo";
+    | "giftShopDemo"
+    | "luminaDemo"
+    | "sofraDemo";
   /** "concept" marks fictional demos so they're never mistaken for client work. */
   kind?: "concept" | "business";
   tech: string[];
@@ -88,6 +90,32 @@ export const projectsData: ProjectData[] = [
       "/images/projects/gift-shop-demo/2.webp",
       "/images/projects/gift-shop-demo/3.webp",
       "/images/projects/gift-shop-demo/4.webp",
+    ],
+  },
+  {
+    id: 7,
+    titleKey: "luminaDemo",
+    kind: "concept",
+    tech: ["Next.js", "React", "TypeScript", "Tailwind CSS"],
+    liveUrl: "/demo/dental-clinic",
+    images: [
+      "/images/projects/lumina-demo/1.webp",
+      "/images/projects/lumina-demo/2.webp",
+      "/images/projects/lumina-demo/3.webp",
+      "/images/projects/lumina-demo/4.webp",
+    ],
+  },
+  {
+    id: 8,
+    titleKey: "sofraDemo",
+    kind: "concept",
+    tech: ["Next.js", "React", "TypeScript", "Tailwind CSS"],
+    liveUrl: "/demo/restaurant",
+    images: [
+      "/images/projects/sofra-demo/1.webp",
+      "/images/projects/sofra-demo/2.webp",
+      "/images/projects/sofra-demo/3.webp",
+      "/images/projects/sofra-demo/4.webp",
     ],
   },
   /* Re-enable TASKR when needed:
