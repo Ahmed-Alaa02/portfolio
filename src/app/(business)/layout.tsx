@@ -19,6 +19,7 @@ export const viewport = baseViewport;
 /** Demo base path → sessionStorage key of its language preference. */
 const DEMO_LANGUAGE_KEYS: Record<string, string> = {
   "/demo/dental-clinic": "lumina-language",
+  "/demo/restaurant": "sofra-language",
 };
 
 const languageScript = `(function(){try{var p=location.pathname,en=false,hold=false,demos=${JSON.stringify(DEMO_LANGUAGE_KEYS)};if(p==="/shops"||p.indexOf("/shops/")===0){en=localStorage.getItem("shops-language")==="en"}else{for(var b in demos){if(p===b||p.indexOf(b+"/")===0){en=sessionStorage.getItem(demos[b])==="en";hold=en}}}if(en){var d=document.documentElement;d.lang="en";d.dir="ltr";if(hold){d.setAttribute("data-lang-pending","");setTimeout(function(){d.removeAttribute("data-lang-pending")},3000)}}}catch(e){}})();`;

@@ -49,6 +49,22 @@ const config: Config = {
           "coral-dark": "#A93D2A",
           amber: "#B7791F",
         },
+        // Fictional "Sofra" restaurant demo (/demo/restaurant).
+        sofra: {
+          cream: "#F4EBDD",
+          paper: "#FBF6EE",
+          sand: "#EADBC3",
+          line: "#DCCAAE",
+          olive: "#22392C",
+          "olive-2": "#2E4A3A",
+          "olive-soft": "#DDE3D6",
+          ink: "#1E2A22",
+          muted: "#6E6352",
+          terracotta: "#C4532F",
+          "terracotta-dark": "#A6421F",
+          saffron: "#E3A72F",
+          "saffron-soft": "#F6E2B5",
+        },
         cyber: {
           violet: "#C9A96E",
           glow: "#E2C68B",

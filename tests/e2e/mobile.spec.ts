@@ -18,6 +18,13 @@ for (const path of [
   "/demo/dental-clinic/my-booking",
   "/demo/dental-clinic/contact",
   "/demo/dental-clinic/admin",
+  "/demo/restaurant",
+  "/demo/restaurant/menu",
+  "/demo/restaurant/menu?table=12",
+  "/demo/restaurant/basket",
+  "/demo/restaurant/reserve",
+  "/demo/restaurant/branches",
+  "/demo/restaurant/admin",
 ]) {
   test(`no horizontal scrolling on ${path}`, async ({ page }) => {
     await page.goto(path);
@@ -66,5 +73,31 @@ test("clinic: menu, sticky booking bar and a full booking on a phone", async ({ 
   await page.getByRole("button", { name: "تأكيد الحجز التجريبي" }).click();
   await expect(page.getByTestId("booking-code")).toHaveText(/LM-\d{4}/);
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
+});
+
+test("restaurant: bottom navigation, dish sheet, basket and QR order on a phone", async ({ page }) => {
+  await page.goto("/demo/restaurant");
+  const nav = page.getByTestId("bottom-nav");
+  await expect(nav).toBeVisible();
+  await nav.getByRole("link", { name: "المنيو" }).click();
+  await expect(page).toHaveURL(/\/menu$/);
+  await page.locator('[data-dish="koshari"] button').first().click();
+  const sheet = page.getByRole("dialog");
+  await sheet.locator("label", { hasText: "كبير" }).click();
+  await sheet.getByRole("button", { name: /أضف للسلة/ }).click();
+  await expect(page.getByTestId("basket-bar")).toContainText("140");
+  await expect(nav.getByRole("link", { name: /السلة/ })).toContainText("1");
+  await page.getByTestId("basket-bar").click();
+  await expect(page).toHaveURL(/\/basket$/);
+  let overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
+
+  await page.goto("/demo/restaurant/menu?table=5&branch=zayed");
+  await expect(page.getByTestId("table-banner")).toContainText("ترابيزة 5");
+  await page.goto("/demo/restaurant/basket");
+  await page.getByRole("button", { name: "ابعت الطلب للجرسون (تجريبي)" }).click();
+  await expect(page.getByTestId("order-code")).toHaveText(/SF-\d{4}/);
+  overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflow).toBeLessThanOrEqual(0);
 });

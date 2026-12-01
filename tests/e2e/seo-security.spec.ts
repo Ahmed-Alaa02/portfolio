@@ -36,6 +36,13 @@ const DEMO_PAGES = [
   "/demo/dental-clinic/my-booking",
   "/demo/dental-clinic/contact",
   "/demo/dental-clinic/admin",
+  "/demo/restaurant",
+  "/demo/restaurant/menu",
+  "/demo/restaurant/basket",
+  "/demo/restaurant/order",
+  "/demo/restaurant/reserve",
+  "/demo/restaurant/branches",
+  "/demo/restaurant/admin",
 ];
 
 test.describe("SEO", () => {
@@ -77,6 +84,14 @@ test.describe("SEO", () => {
     });
   }
 
+  test("the restaurant demo has its own social image", async ({ request }) => {
+    const h = await head(request, "/demo/restaurant");
+    expect(h.ogImage).toBe(`${SITE_URL}/og/restaurant-demo.jpg`);
+    const img = await request.get("/og/restaurant-demo.jpg");
+    expect(img.status()).toBe(200);
+    expect(img.headers()["content-type"]).toContain("image/jpeg");
+  });
+
   test("the clinic demo has its own social image", async ({ request }) => {
     const h = await head(request, "/demo/dental-clinic");
     expect(h.ogImage).toBe(`${SITE_URL}/og/dental-clinic-demo.jpg`);
@@ -97,7 +112,7 @@ test.describe("SEO", () => {
 
   test("every absolute production URL uses the canonical www domain", async ({ request }) => {
     expect(SITE_URL).toBe("https://www.ahmedalaa.info");
-    for (const path of ["/", "/shops", "/demo/gift-shop", "/demo/gift-shop/products/mint-box", "/demo/dental-clinic", "/sitemap.xml", "/robots.txt"]) {
+    for (const path of ["/", "/shops", "/demo/gift-shop", "/demo/gift-shop/products/mint-box", "/demo/dental-clinic", "/demo/restaurant", "/sitemap.xml", "/robots.txt"]) {
       const body = await (await request.get(path)).text();
       expect(body, `${path} links to the bare domain`).not.toMatch(/https?:\/\/ahmedalaa\.info/);
     }
@@ -111,7 +126,7 @@ test.describe("SEO", () => {
 
 test.describe("security headers", () => {
   test("are set on every surface", async ({ request }) => {
-    for (const path of ["/", "/shops", "/demo/gift-shop", "/demo/dental-clinic"]) {
+    for (const path of ["/", "/shops", "/demo/gift-shop", "/demo/dental-clinic", "/demo/restaurant"]) {
       const { headers } = await head(request, path);
       const csp = headers["content-security-policy"] ?? "";
       expect(csp).toContain("default-src 'self'");
