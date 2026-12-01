@@ -5,16 +5,17 @@ test.describe("/shops landing page", () => {
     const html = await (await request.get("/shops")).text();
     expect(html).toContain('<html lang="ar" dir="rtl"');
     await page.goto("/shops");
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("منتجاتك تستاهل أكتر من بوست.");
-    await expect(page.getByText("اعرض منتجاتك وأسعارك في موقع خاص ببراندك")).toBeVisible();
-    // The original campaign line now answers the problems section.
-    await expect(page.locator("main")).toContainText("السوشيال ميديا تجيب العميل، وموقعك يساعده يختار ويطلب.");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("موقع على مقاس نشاطك، مش قالب جاهز.");
+    await expect(page.getByText("أو نظام حجز لعيادتك ومواعيدك، أو منيو وطلبات وحجوزات لمطعمك")).toBeVisible();
+    // The problems section now speaks to orders and bookings, not just products.
+    await expect(page.locator("main")).toContainText("السوشيال ميديا تجيب العميل، وموقعك يساعده يختار ويطلب أو يحجز.");
   });
 
-  test("primary CTA opens the gift shop demo", async ({ page }) => {
+  test("primary CTA leads to the three demos", async ({ page }) => {
     await page.goto("/shops");
-    await page.getByRole("link", { name: "شوف نموذج متجر الهدايا" }).click();
-    await expect(page).toHaveURL(/\/demo\/gift-shop$/);
+    await page.getByRole("link", { name: "شوف النماذج الشغالة" }).click();
+    await expect(page).toHaveURL(/\/shops#demo$/);
+    await expect(page.locator("section#demo [data-demo]")).toHaveCount(3);
   });
 
   test("every WhatsApp link targets the right number with a prepared message", async ({ page }) => {
@@ -33,9 +34,10 @@ test.describe("/shops landing page", () => {
     }
     expect(texts).toContain(MESSAGES.general);
     expect(texts.some((t) => t.startsWith(MESSAGES.pageReviewPrefix))).toBe(true);
-    for (const pkg of ["موقع تعريفي لبيزنسك", "كتالوج منتجات متكامل", "متجر إلكتروني متكامل"]) {
+    for (const pkg of ["موقع تعريفي لبيزنسك", "كتالوج منتجات متكامل", "متجر إلكتروني متكامل", "نظام حجز مواعيد"]) {
       expect(texts.some((t) => t.includes(pkg))).toBe(true);
     }
+    expect(texts).toContain("أهلاً أحمد، شفت نماذج المواقع وعايز أتكلم عن موقع مناسب لنشاطي.");
   });
 
   test("shows the packages honestly", async ({ page }) => {
@@ -45,6 +47,8 @@ test.describe("/shops landing page", () => {
     await expect(packages).toContainText("10,000");
     await expect(packages).toContainText("السعر حسب احتياجات مشروعك");
     await expect(packages).toContainText("مش شاملة الاستضافة والدومين");
+    await expect(packages).toContainText("نظام حجز مواعيد");
+    await expect(packages).toContainText("السعر حسب احتياجات نشاطك");
   });
 
   test("in-page navigation anchors exist", async ({ page }) => {
@@ -54,15 +58,14 @@ test.describe("/shops landing page", () => {
     }
   });
 
-  test("dashboard preview tabs switch and label store-only features", async ({ page }) => {
+  test("the gift shop dashboard still labels store-only screens", async ({ page }) => {
     await page.goto("/shops");
-    const tabs = page.getByRole("tab");
-    await expect(tabs).toHaveCount(6);
     await page.locator("#dashboard").scrollIntoViewIfNeeded();
-    await tabs.filter({ hasText: "الطلبات" }).click();
-    await expect(tabs.filter({ hasText: "الطلبات" })).toHaveAttribute("aria-selected", "true");
-    await expect(page.locator("#dash-panel")).toContainText("المتجر المتكامل فقط");
-    const img = page.locator("#dash-panel img");
+    const panel = page.locator("#dash-panel");
+    await panel.getByRole("button", { name: "الطلبات" }).click();
+    await expect(panel.getByRole("button", { name: "الطلبات" })).toHaveAttribute("aria-pressed", "true");
+    await expect(panel).toContainText("في المتجر المتكامل فقط");
+    const img = panel.locator("img");
     await expect(img).toHaveAttribute("src", /dashboard-orders/);
     await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBeGreaterThan(0);
   });
@@ -71,7 +74,7 @@ test.describe("/shops landing page", () => {
     await page.goto("/shops");
     await page.getByRole("button", { name: "Switch to English" }).click();
     await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("Your products deserve more than a post.");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("A website built around your business, not a ready-made template.");
     const stored = await page.evaluate(() => [localStorage.getItem("shops-language"), localStorage.getItem("language")]);
     expect(stored).toEqual(["en", null]);
     await page.reload();

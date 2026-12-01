@@ -101,3 +101,48 @@ test("restaurant: bottom navigation, dish sheet, basket and QR order on a phone"
   overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflow).toBeLessThanOrEqual(0);
 });
+
+test("/shops demo showcase fits the phone and every card opens its demo", async ({ page }) => {
+  for (const [id, cta, href] of [
+    ["store", "استعرض المتجر التجريبي", "/demo/gift-shop"],
+    ["booking", "استعرض نظام الحجز", "/demo/dental-clinic"],
+    ["restaurant", "استعرض موقع المطعم", "/demo/restaurant"],
+  ]) {
+    await page.goto("/shops");
+    const card = page.locator(`[data-demo="${id}"]`);
+    await card.scrollIntoViewIfNeeded();
+    const box = (await card.boundingBox())!;
+    const width = page.viewportSize()!.width;
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(width + 0.5);
+    const link = card.getByRole("link", { name: cta });
+    await expect(link).toBeVisible();
+    await link.click();
+    await expect(page).toHaveURL(new RegExp(`${href}$`));
+  }
+  await page.goto("/shops");
+  const consult = page.getByTestId("consult-whatsapp");
+  await consult.scrollIntoViewIfNeeded();
+  await expect(consult).toBeVisible();
+});
+
+test("/shops hero previews, audience tiles and dashboards fit the phone", async ({ page }) => {
+  await page.goto("/shops");
+  const width = page.viewportSize()!.width;
+  const inside = async (selector: string) => {
+    const boxes = await page.locator(selector).evaluateAll((els) => els.map((e) => e.getBoundingClientRect()).map((r) => [r.left, r.right]));
+    expect(boxes.length).toBeGreaterThan(0);
+    for (const [left, right] of boxes) {
+      expect(left).toBeGreaterThanOrEqual(-0.5);
+      expect(right).toBeLessThanOrEqual(width + 0.5);
+    }
+  };
+  await inside('[data-testid="hero-previews"] [data-preview]');
+  await inside('[data-testid="audiences"] li');
+  await page.locator("#dashboard").scrollIntoViewIfNeeded();
+  await page.locator("#dashboard").getByRole("tab", { name: /عيادات «لومينا»/ }).click();
+  await expect(page.locator("#dash-panel")).toHaveAttribute("data-dashboard", "booking");
+  await expect(page.locator("#dash-panel").getByRole("link", { name: "جرّب لوحة التحكم" })).toBeVisible();
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
+});

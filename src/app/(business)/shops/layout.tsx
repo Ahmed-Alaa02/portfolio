@@ -14,12 +14,12 @@ const plexArabic = IBM_Plex_Sans_Arabic({
 });
 
 // Search results: descriptive title and description built on the service keywords.
-const title = "تصميم مواقع للمحلات والبراندات | أحمد علاء";
+const title = "تصميم مواقع للمحلات والعيادات والمطاعم | أحمد علاء";
 const description =
-  "اعرض منتجات براندك بشكل احترافي من خلال موقع خاص بيك. مواقع تعريفية وكتالوجات منتجات ومتاجر إلكترونية للمشاريع الصغيرة.";
-// Social shares lead with the brand slogan, then the same service keywords.
+  "موقع مصمّم على مقاس نشاطك: مواقع تعريفية وكتالوجات منتجات ومتاجر إلكترونية وأنظمة حجز مواعيد للمحلات والعيادات والمطاعم والمشاريع الصغيرة.";
+// Social shares lead with the hero line, then the same service keywords.
 const socialDescription =
-  "منتجاتك تستاهل أكتر من بوست. مواقع تعريفية وكتالوجات منتجات ومتاجر إلكترونية للمحلات والبراندات الصغيرة.";
+  "موقع على مقاس نشاطك، مش قالب جاهز. مواقع تعريفية وكتالوجات منتجات ومتاجر إلكترونية وأنظمة حجز مواعيد للمحلات والعيادات والمطاعم.";
 
 export const metadata: Metadata = {
   title,
@@ -31,6 +31,9 @@ export const metadata: Metadata = {
     "كتالوج منتجات",
     "موقع لمحل هدايا",
     "موقع براند",
+    "نظام حجز مواعيد",
+    "موقع عيادة",
+    "موقع مطعم",
     "مصر",
   ],
   alternates: { canonical: "/shops" },
@@ -46,7 +49,7 @@ export const metadata: Metadata = {
         url: "/og/shops.jpg",
         width: 1200,
         height: 630,
-        alt: "منتجاتك تستاهل أكتر من بوست — مواقع إلكترونية للمحلات والبراندات الصغيرة، أحمد علاء",
+        alt: "موقع على مقاس نشاطك — متاجر إلكترونية وأنظمة حجز مواعيد ومواقع مطاعم، أحمد علاء",
       },
     ],
   },

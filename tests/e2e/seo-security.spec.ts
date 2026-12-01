@@ -57,10 +57,11 @@ test.describe("SEO", () => {
 
   test("/shops metadata and Service structured data without reviews or ratings", async ({ request }) => {
     const h = await head(request, "/shops");
-    expect(h.title).toBe("تصميم مواقع للمحلات والبراندات | أحمد علاء");
+    expect(h.title).toBe("تصميم مواقع للمحلات والعيادات والمطاعم | أحمد علاء");
     expect(h.description).toContain("مواقع تعريفية وكتالوجات منتجات ومتاجر إلكترونية");
-    // Social shares lead with the slogan but keep the service keywords.
-    expect(h.ogDescription?.startsWith("منتجاتك تستاهل أكتر من بوست.")).toBe(true);
+    expect(h.description).toContain("أنظمة حجز مواعيد");
+    // Social shares lead with the hero line but keep the service keywords.
+    expect(h.ogDescription?.startsWith("موقع على مقاس نشاطك، مش قالب جاهز.")).toBe(true);
     expect(h.ogDescription).toContain("متاجر إلكترونية");
     expect(h.canonical).toBe(`${SITE_URL}/shops`);
     expect(h.ogImage).toBe(`${SITE_URL}/og/shops.jpg`);

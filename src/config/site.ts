@@ -23,6 +23,8 @@ export const WHATSAPP_MESSAGES = {
     "أهلاً أحمد، شفت نموذج المطعم وعايز أعرف إمكانية تنفيذ موقع بمنيو وطلبات وحجوزات لمطعمي.",
   restaurantDemoEn:
     "Hi Ahmed, I saw the restaurant demo and would like to discuss a similar website with a menu, ordering and reservations for my restaurant.",
+  demosConsult:
+    "أهلاً أحمد، شفت نماذج المواقع وعايز أتكلم عن موقع مناسب لنشاطي.",
   pageReview:
     "أهلاً أحمد، عايز أطلب مراجعة مجانية لصفحة البيزنس بتاعي.\nده لينك الصفحة: ",
   portfolio:
