@@ -28,6 +28,14 @@ const DEMO_PAGES = [
   "/demo/gift-shop/checkout",
   "/demo/gift-shop/order-confirmed",
   "/demo/gift-shop/admin",
+  "/demo/dental-clinic",
+  "/demo/dental-clinic/services",
+  "/demo/dental-clinic/services/whitening",
+  "/demo/dental-clinic/doctors",
+  "/demo/dental-clinic/book",
+  "/demo/dental-clinic/my-booking",
+  "/demo/dental-clinic/contact",
+  "/demo/dental-clinic/admin",
 ];
 
 test.describe("SEO", () => {
@@ -60,11 +68,22 @@ test.describe("SEO", () => {
       const h = await head(request, path);
       expect(h.status).toBe(200);
       expect(h.robots).toContain("noindex");
-      expect(h.canonical?.startsWith(`${SITE_URL}/demo/gift-shop`)).toBe(true);
+      // Canonical to the demo it belongs to (clinic pages: to themselves).
+      const demoRoot = path.split("/").slice(0, 3).join("/");
+      expect(h.canonical?.startsWith(`${SITE_URL}${demoRoot}`)).toBe(true);
+      if (demoRoot !== "/demo/gift-shop") expect(h.canonical).toBe(`${SITE_URL}${path}`);
       expect(h.jsonLd).toBeUndefined();
       expect(h.html).toContain('<html lang="ar" dir="rtl"');
     });
   }
+
+  test("the clinic demo has its own social image", async ({ request }) => {
+    const h = await head(request, "/demo/dental-clinic");
+    expect(h.ogImage).toBe(`${SITE_URL}/og/dental-clinic-demo.jpg`);
+    const img = await request.get("/og/dental-clinic-demo.jpg");
+    expect(img.status()).toBe(200);
+    expect(img.headers()["content-type"]).toContain("image/jpeg");
+  });
 
   test("sitemap lists only real pages and robots.txt points to it", async ({ request }) => {
     const sitemap = await (await request.get("/sitemap.xml")).text();
@@ -78,7 +97,7 @@ test.describe("SEO", () => {
 
   test("every absolute production URL uses the canonical www domain", async ({ request }) => {
     expect(SITE_URL).toBe("https://www.ahmedalaa.info");
-    for (const path of ["/", "/shops", "/demo/gift-shop", "/demo/gift-shop/products/mint-box", "/sitemap.xml", "/robots.txt"]) {
+    for (const path of ["/", "/shops", "/demo/gift-shop", "/demo/gift-shop/products/mint-box", "/demo/dental-clinic", "/sitemap.xml", "/robots.txt"]) {
       const body = await (await request.get(path)).text();
       expect(body, `${path} links to the bare domain`).not.toMatch(/https?:\/\/ahmedalaa\.info/);
     }
@@ -86,12 +105,13 @@ test.describe("SEO", () => {
 
   test("unknown URLs return 404", async ({ request }) => {
     expect((await request.get("/this-page-does-not-exist")).status()).toBe(404);
+    expect((await request.get("/demo/dental-clinic/services/not-a-service")).status()).toBe(404);
   });
 });
 
 test.describe("security headers", () => {
   test("are set on every surface", async ({ request }) => {
-    for (const path of ["/", "/shops", "/demo/gift-shop"]) {
+    for (const path of ["/", "/shops", "/demo/gift-shop", "/demo/dental-clinic"]) {
       const { headers } = await head(request, path);
       const csp = headers["content-security-policy"] ?? "";
       expect(csp).toContain("default-src 'self'");

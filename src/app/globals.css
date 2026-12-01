@@ -389,6 +389,32 @@ html .farha-root .farha-display {
   outline-offset: 2px;
 }
 
+/* Fictional "Lumina" dental clinic demo (/demo/dental-clinic). */
+html .lumina-root {
+  font-family: var(--font-lumina), system-ui, sans-serif;
+}
+
+.lumina-root {
+  background: #f5f8f7;
+  color: #10323a;
+  min-height: 100vh;
+}
+
+/* English session on a page prerendered in Arabic: keep the content hidden
+   (the light background still paints) until the English copy has rendered. */
+html[data-lang-pending] .lumina-root > * {
+  visibility: hidden;
+}
+
+.lumina-root ::selection {
+  background: #dcefea;
+}
+
+.lumina-root :focus-visible {
+  outline: 2px solid #0e5e6f;
+  outline-offset: 2px;
+}
+
 /* Hide native number spinners inside quantity steppers */
 .qty-input::-webkit-outer-spin-button,
 .qty-input::-webkit-inner-spin-button {
@@ -412,8 +438,10 @@ html .farha-root .farha-display {
    for layout (grids, chips, steps), so they opt out of that indent. */
 html[dir="rtl"] .farha-root ul:not(.list-inside),
 html[dir="rtl"] .shops-root ul:not(.list-inside),
+html[dir="rtl"] .lumina-root ul:not(.list-inside),
 html[dir="rtl"] .farha-root ol,
-html[dir="rtl"] .shops-root ol {
+html[dir="rtl"] .shops-root ol,
+html[dir="rtl"] .lumina-root ol {
   padding-right: 0;
 }
 

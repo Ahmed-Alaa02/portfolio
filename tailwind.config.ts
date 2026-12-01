@@ -34,6 +34,21 @@ const config: Config = {
           rose: "#C4866A",
           sage: "#5F7A5A",
         },
+        // Fictional "Lumina" dental clinic demo (/demo/dental-clinic).
+        lumina: {
+          bg: "#F5F8F7",
+          surface: "#FFFFFF",
+          ink: "#10323A",
+          muted: "#52686D",
+          line: "#DCE6E3",
+          teal: "#0E5E6F",
+          "teal-dark": "#0A4754",
+          mint: "#DCEFEA",
+          "mint-dark": "#B9DDD4",
+          coral: "#C84C37",
+          "coral-dark": "#A93D2A",
+          amber: "#B7791F",
+        },
         cyber: {
           violet: "#C9A96E",
           glow: "#E2C68B",
