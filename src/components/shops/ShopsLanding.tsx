@@ -9,6 +9,7 @@ import { SITE_DOMAIN, WHATSAPP_MESSAGES, whatsappLink } from "@/config/site";
 import WhatsAppButton, { WhatsAppIcon } from "@/components/ui/WhatsAppButton";
 import { BrowserFrame, PhoneFrame } from "@/components/ui/DeviceFrames";
 import DemoShowcase, { ConsultBand, type DemoProductPreview } from "./DemoShowcase";
+import RealProjects from "./RealProjects";
 import DashboardShowcase from "./DashboardShowcase";
 import { accentOf } from "./accents";
 import { Arrow, Check, Reveal, SectionHeading } from "./parts";
@@ -339,6 +340,9 @@ export default function ShopsLanding({ demoProducts }: { demoProducts: DemoProdu
 
           {/* 4 — Demos: one per kind of business */}
           <DemoShowcase t={t} isRTL={isRTL} products={demoProducts} />
+
+          {/* Real, completed projects (not concept demos) */}
+          <RealProjects copy={t.realProjects} />
 
           {/* Every business is different — talk to us */}
           <ConsultBand t={t} isRTL={isRTL} />

@@ -79,9 +79,10 @@ test.describe("/shops demo showcase", () => {
     const wa = parseWhatsApp(await link.getAttribute("href"));
     expect(wa).toMatchObject({ number: WHATSAPP_NUMBER, text: CONSULT_MESSAGE });
     await expect(consult.getByRole("link", { name: "شوف الخدمات والباقات" })).toHaveAttribute("href", "#packages");
-    // The conversion section comes right after the demos.
+    // The conversion section follows the demos and the real projects.
     const order = await page.evaluate(() => [...document.querySelectorAll("main > section")].map((s) => s.id).filter(Boolean));
-    expect(order.indexOf("consult")).toBe(order.indexOf("demo") + 1);
+    expect(order.indexOf("real-projects")).toBe(order.indexOf("demo") + 1);
+    expect(order.indexOf("consult")).toBe(order.indexOf("real-projects") + 1);
   });
 
   test("services cover business websites, catalogs/stores and booking systems (custom quote)", async ({ page }) => {

@@ -126,6 +126,29 @@ test("/shops demo showcase fits the phone and every card opens its demo", async 
   await expect(consult).toBeVisible();
 });
 
+test("/shops real projects stack on the phone and keep their links", async ({ page }) => {
+  await page.goto("/shops");
+  const width = page.viewportSize()!.width;
+  const section = page.locator("#real-projects");
+  await section.scrollIntoViewIfNeeded();
+  const cards = section.locator("[data-project]");
+  await expect(cards).toHaveCount(3);
+  const boxes = await cards.evaluateAll((els) => els.map((e) => e.getBoundingClientRect()).map((r) => [r.left, r.right, r.top]));
+  for (const [left, right] of boxes) {
+    expect(left).toBeGreaterThanOrEqual(-0.5);
+    expect(right).toBeLessThanOrEqual(width + 0.5);
+  }
+  // One column: each card sits below the previous one.
+  expect(boxes[1][2]).toBeGreaterThan(boxes[0][2]);
+  expect(boxes[2][2]).toBeGreaterThan(boxes[1][2]);
+  const visit = section.locator('[data-project="gym818"]').getByRole("link", { name: /زيارة المشروع/ });
+  await visit.scrollIntoViewIfNeeded();
+  await expect(visit).toBeVisible();
+  await expect(visit).toHaveAttribute("href", "https://818.ae/");
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
+});
+
 test("/shops hero previews, audience tiles and dashboards fit the phone", async ({ page }) => {
   await page.goto("/shops");
   const width = page.viewportSize()!.width;
