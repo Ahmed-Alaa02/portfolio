@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { IBM_Plex_Sans_Arabic } from "next/font/google";
 import { LanguageProvider } from "@/context/LanguageState";
+import { shopsContent } from "@/locales/shops";
 
 // Arabic type for /shops (self-hosted by next/font, no requests to Google).
 // Three static weights make up the whole type system: 400 for text, 500 for
@@ -13,8 +14,10 @@ const plexArabic = IBM_Plex_Sans_Arabic({
   variable: "--font-shops-ar",
 });
 
-// Search results: descriptive title and description built on the service keywords.
-const title = "تصميم مواقع للمحلات والعيادات والمطاعم | أحمد علاء";
+// Search results: the page renders in Arabic first, so the Arabic title (from
+// the /shops copy) is the one served; the English one is applied when a
+// visitor switches language. Description built on the service keywords.
+const title = shopsContent.ar.meta.title;
 const description =
   "موقع مصمّم على مقاس نشاطك: مواقع تعريفية وكتالوجات منتجات ومتاجر إلكترونية وأنظمة حجز مواعيد للمحلات والعيادات والمطاعم والمشاريع الصغيرة.";
 // Social shares lead with the hero line, then the same service keywords.

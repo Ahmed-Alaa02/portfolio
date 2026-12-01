@@ -123,6 +123,23 @@ export default function ShopsLanding({ demoProducts }: { demoProducts: DemoProdu
     document.documentElement.dir = isRTL ? "rtl" : "ltr";
   }, [language, isRTL]);
 
+  // The browser tab title follows the chosen language. The server sends the
+  // Arabic title, and Next.js can re-apply it after this effect has run (its
+  // metadata may finish rendering later), so put the chosen title back
+  // whenever it's replaced by the other /shops title. Titles of other pages
+  // are never touched, so navigating away isn't affected.
+  useEffect(() => {
+    const wanted = t.meta.title;
+    const shopsTitles = new Set(Object.values(shopsContent).map((c) => c.meta.title));
+    const apply = () => {
+      if (document.title !== wanted && shopsTitles.has(document.title)) document.title = wanted;
+    };
+    apply();
+    const observer = new MutationObserver(apply);
+    observer.observe(document.head, { childList: true, subtree: true, characterData: true });
+    return () => observer.disconnect();
+  }, [t]);
+
   return (
     <>
       <div dir={isRTL ? "rtl" : "ltr"} lang={language} className="relative min-h-screen overflow-x-clip bg-matte-bg text-matte-text">

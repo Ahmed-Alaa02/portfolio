@@ -7,7 +7,7 @@
  */
 
 const ar = {
-  meta: { langToggle: "English", langToggleLabel: "Switch to English" },
+  meta: { title: "أحمد علاء | تصميم وتطوير المواقع", langToggle: "English", langToggleLabel: "Switch to English" },
   nav: {
     links: [
       { href: "#benefits", label: "الموقع بيقدّم إيه" },
@@ -457,7 +457,7 @@ const ar = {
 export type ShopsContent = typeof ar;
 
 const en: ShopsContent = {
-  meta: { langToggle: "العربية", langToggleLabel: "التبديل للعربية" },
+  meta: { title: "Ahmed Alaa | Websites, Online Stores & Booking Systems", langToggle: "العربية", langToggleLabel: "التبديل للعربية" },
   nav: {
     links: [
       { href: "#benefits", label: "What you get" },

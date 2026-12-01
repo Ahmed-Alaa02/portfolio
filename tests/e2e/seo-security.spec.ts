@@ -14,6 +14,8 @@ async function head(request: import("@playwright/test").APIRequestContext, path:
     canonical: pick(/<link rel="canonical" href="([^"]*)"/),
     robots: pick(/<meta name="robots" content="([^"]*)"/),
     ogImage: pick(/<meta property="og:image" content="([^"]*)"/),
+    ogTitle: pick(/<meta property="og:title" content="([^"]*)"/),
+    twitterTitle: pick(/<meta name="twitter:title" content="([^"]*)"/),
     description: pick(/<meta name="description" content="([^"]*)"/),
     ogDescription: pick(/<meta property="og:description" content="([^"]*)"/),
     jsonLd: pick(/<script type="application\/ld\+json">([^<]*)<\/script>/),
@@ -57,7 +59,9 @@ test.describe("SEO", () => {
 
   test("/shops metadata and Service structured data without reviews or ratings", async ({ request }) => {
     const h = await head(request, "/shops");
-    expect(h.title).toBe("تصميم مواقع للمحلات والعيادات والمطاعم | أحمد علاء");
+    expect(h.title).toBe("أحمد علاء | تصميم وتطوير المواقع");
+    expect(h.ogTitle).toBe("أحمد علاء | تصميم وتطوير المواقع");
+    expect(h.twitterTitle).toBe("أحمد علاء | تصميم وتطوير المواقع");
     expect(h.description).toContain("مواقع تعريفية وكتالوجات منتجات ومتاجر إلكترونية");
     expect(h.description).toContain("أنظمة حجز مواعيد");
     // Social shares lead with the hero line but keep the service keywords.
@@ -69,6 +73,18 @@ test.describe("SEO", () => {
     const ld = JSON.parse(h.jsonLd ?? "{}");
     expect(ld["@type"]).toBe("Service");
     expect(JSON.stringify(ld)).not.toMatch(/aggregateRating|review/i);
+  });
+
+  test("/shops tab title follows the chosen language", async ({ page }) => {
+    await page.goto("/shops");
+    await expect(page).toHaveTitle("أحمد علاء | تصميم وتطوير المواقع");
+    await page.getByRole("button", { name: "Switch to English" }).click();
+    await expect(page).toHaveTitle("Ahmed Alaa | Websites, Online Stores & Booking Systems");
+    // The choice is remembered, so a reload opens in English with the English title.
+    await page.reload();
+    await expect(page).toHaveTitle("Ahmed Alaa | Websites, Online Stores & Booking Systems");
+    await page.getByRole("button", { name: "التبديل للعربية" }).click();
+    await expect(page).toHaveTitle("أحمد علاء | تصميم وتطوير المواقع");
   });
 
   for (const path of DEMO_PAGES) {
