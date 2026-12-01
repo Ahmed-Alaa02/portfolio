@@ -46,6 +46,44 @@ test.describe("portfolio homepage", () => {
     await expect(page.locator("#projects")).toContainText("Live business website");
   });
 
+  test("shows Lumina Dental and Sofra Kitchen as concept projects linking to their demos", async ({ page }) => {
+    await page.goto("/");
+    const projects = page.locator("#projects");
+    for (const [href, title, category] of [
+      ["/demo/dental-clinic", "Lumina Dental — Appointment Booking Demo", "Concept Project / Appointment Booking"],
+      ["/demo/restaurant", "Sofra Kitchen — Restaurant Website Demo", "Concept Project / Restaurant Website"],
+    ]) {
+      const card = projects.locator("article", { has: page.locator(`a[href="${href}"]`) });
+      await expect(card).toHaveCount(1);
+      await expect(card.getByRole("heading", { level: 3 })).toHaveText(title);
+      await expect(card).toContainText(category);
+      await expect(card).toContainText("Fictional demo — not a client project");
+      // Same-tab internal link, like the gift shop demo.
+      await expect(card.locator(`a[href="${href}"]`)).not.toHaveAttribute("target", /.+/);
+      const img = card.locator("img").first();
+      await img.scrollIntoViewIfNeeded();
+      await expect(img).toHaveAttribute("src", new RegExp(href.includes("dental") ? "lumina-demo" : "sofra-demo"));
+      await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth)).toBeGreaterThan(0);
+    }
+    // The gift shop card isn't duplicated.
+    await expect(projects.locator('a[href="/demo/gift-shop"]')).toHaveCount(1);
+    await expect(projects.getByText("Fictional demo — not a client project")).toHaveCount(3);
+
+    await page.getByRole("button", { name: /Switch language to Arabic/ }).click();
+    await expect(projects).toContainText("مشروع تصوري / نظام حجز مواعيد");
+    await expect(projects).toContainText("مشروع تصوري / موقع مطعم");
+    await expect(projects).toContainText("مشروع تصوري / متجر إلكتروني");
+  });
+
+  test("the restaurant concept card opens the demo", async ({ page }) => {
+    await page.goto("/");
+    const link = page.locator('#projects a[href="/demo/restaurant"]');
+    await link.scrollIntoViewIfNeeded();
+    await link.click();
+    await expect(page).toHaveURL(/\/demo\/restaurant$/);
+    await expect(page.getByRole("note")).toContainText("نموذج تجريبي");
+  });
+
   test("business card links to /shops, the demo and WhatsApp", async ({ page }) => {
     await page.goto("/");
     const card = page.locator("#services");
