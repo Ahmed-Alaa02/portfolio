@@ -13,6 +13,14 @@ export default defineConfig({
   testDir: "./tests/e2e",
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
+  // One local `next start` serves every parallel worker, and cold image
+  // optimizations compete with page assets for the server's thread pool, so a
+  // correct page can take more than the default 5 s to settle under load.
+  expect: { timeout: 10_000 },
+  // Locally, a dozen browsers rendering image-heavy pages alongside the server
+  // can starve each other of animation frames (Playwright's "stable" checks
+  // then stall). Six workers keep the suite fast and deterministic.
+  workers: process.env.CI ? undefined : 6,
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [["list"], ["html", { open: "never" }]] : "list",
   use: {
